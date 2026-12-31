@@ -17,7 +17,7 @@
   const vs = `#version 300 es
   in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
   const fs = `#version 300 es
-  precision highp float; out vec4 o; uniform sampler2D tex, tiny, worn; uniform vec2 res, mid, lens, hs, size, pan, gap; uniform float rad, rim, mag, full, count, unit, across, bare, deal, sway, bend, glint, stir, swell; uniform vec2 seed, drag;
+  precision highp float; out vec4 o; uniform sampler2D tex, tiny, worn; uniform vec2 res, mid, lens, hs, size, pan, gap; uniform float rad, rim, mag, full, count, unit, across, bare, deal, sway, bend, glint, stir, swell, lamp; uniform vec2 seed, drag;
   const vec3 GREY=vec3(.043,.047,.055);
   // One light, fixed at the centre of the lens: cards move through it (.film in
   // style.css). q runs from 0 in the middle to 1 at each side.
@@ -71,7 +71,7 @@
     // Whole pixels, so the small cards stay sharp.
     vec2 pitch=size/full, edge=mid-(pan+.5*(1.-gap))*pitch; vec4 s=sheet((p-floor(edge+.5))/pitch-.5*(1.-gap),-1.,1.); vec2 d=p-lens; float sd=box(d,hs,rad);
     // The sheet runs right up to the glass, and on phones it bows out.
-    vec3 col=mix(GREY,s.rgb,s.a*bare);
+    vec3 col=mix(GREY,s.rgb,s.a*bare*lamp);
     if(sd<1.){
       vec2 n=normalize(vec2(box(d+vec2(1.,0.),hs,rad)-box(d-vec2(1.,0.),hs,rad),box(d+vec2(0.,1.),hs,rad)-box(d-vec2(0.,1.),hs,rad))+1e-5);
       float t=1.-clamp(-sd/rim,0.,1.);
@@ -85,7 +85,7 @@
       vec2 z=slip(d/hs), w=bulge(d,d/hs), b=d-n*rim*D-w, ca=n*rim*.34*fold+w*.09+z*rim*.13-pull*rim*.16, q=off+b/size*k;
       vec2 gx=dFdx(b)*k, gy=dFdy(b)*k; float per=clamp(max(length(gx),length(gy)),.02,24.), lod=max(0.,log2(per))+1.6*fold, soft=per/full*(1.+4.*fold);
       vec4 A=sheet(off+(b-ca)/size*k,lod,soft), B=sheet(q,lod,soft), C=sheet(off+(b+ca)/size*k,lod,soft);
-      vec3 c=vec3(mix(g.r,A.r,A.a),mix(g.g,B.g,B.a),mix(g.b,C.b,C.a));
+      vec3 c=vec3(mix(g.r,A.r,A.a*lamp),mix(g.g,B.g,B.a*lamp),mix(g.b,C.b,C.a*lamp));
       c=mix(c,g,.08*fold);
       c=film(c*sheen(d/hs),d/hs,1.-.45*fold)*(1.-.36*lag);
       // Flat colour has nothing to split, so right at the edge its hue turns, as
@@ -116,7 +116,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['res', 'mid', 'lens', 'hs', 'size', 'pan', 'gap', 'rad', 'rim', 'mag', 'full', 'count', 'unit', 'across', 'bare', 'deal', 'sway', 'bend', 'glint', 'stir', 'swell', 'seed', 'drag'].map(n => [n, gl.getUniformLocation(prog, n)]));
+  const U = Object.fromEntries(['res', 'mid', 'lens', 'hs', 'size', 'pan', 'gap', 'rad', 'rim', 'mag', 'full', 'count', 'unit', 'across', 'bare', 'deal', 'sway', 'bend', 'glint', 'stir', 'swell', 'lamp', 'seed', 'drag'].map(n => [n, gl.getUniformLocation(prog, n)]));
   // Two textures: the small cards, then the big ones the glass looks at.
   const small = gl.createTexture(), large = gl.createTexture(); gl.uniform1i(gl.getUniformLocation(prog, 'tiny'), 1);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, small);
@@ -172,7 +172,7 @@
     const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 12 : 40, w = vw - side * 2, h = vh - top - foot;
     const rim = snug ? 14 : 30;
     V = { vw, vh, dpr, tall, w, h, rim, rad: snug ? 48 : Math.min(116, Math.max(80, vh * .125)), iw: w, ih: h, bar: (top - foot) / 2, lead: document.querySelector('.empty').offsetHeight / vh };
-    V.line = snug ? Math.min(56, Math.max(24, vw * .066)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css
+    V.line = snug ? Math.min(56, Math.max(18, vw * .047)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css
     // The sheet: every slide in view at once, centred, and small enough that the
     // glass has a long way to zoom.
     const across = 3, down = Math.ceil(cards.length / across), small = snug ? .84 : .78, gap = tall ? 7 : 8, low = 25, cell = Math.floor((w - V.line * 2) * small / across * dpr - gap * dpr) / dpr, tallness = Math.round(V.ih * cell / V.iw * dpr) / dpr;
@@ -231,7 +231,7 @@
     [cta, picks].forEach((e, k) => { const on = (now === pile) === !!k ? ready : 0; e.style.cssText = `left:${(vw - V.w) / 2 + inset}px;${V.tall && (k || now) ? `width:${V.w - inset * 2}px;` : ''}opacity:${on};visibility:${on ? 'visible' : 'hidden'};transform:translateY(${ly + h / 2 - inset - 52}px)`; });
     if (cta.dataset.i !== String(now)) { cta.dataset.i = now; cta.href = links[now].getAttribute('href'); cta.textContent = links[now].dataset.cta; }
     gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.mid, vw / 2 * dpr, cy * dpr); gl.uniform2f(U.lens, vw / 2 * dpr, ly * dpr);
-    gl.uniform2f(U.hs, V.w / 2 * dpr, h / 2 * dpr); gl.uniform2f(U.size, V.px * full * dpr, V.py * full * dpr); gl.uniform2f(U.pan, ...pan); gl.uniform2f(U.gap, V.gap / V.px, V.low / V.py); gl.uniform1f(U.across, V.across); gl.uniform1f(U.bare, 1 - clamp(rise * 4 - 3) * (V.tall ? 1 : 1 - clamp((flight?.dip ?? 0) * 4)));
+    gl.uniform2f(U.hs, V.w / 2 * dpr, h / 2 * dpr); gl.uniform2f(U.size, V.px * full * dpr, V.py * full * dpr); gl.uniform2f(U.pan, pan[0] + drift(), pan[1]); gl.uniform1f(U.lamp, lamp); gl.uniform2f(U.gap, V.gap / V.px, V.low / V.py); gl.uniform1f(U.across, V.across); gl.uniform1f(U.bare, 1 - clamp(rise * 4 - 3) * (V.tall ? 1 : 1 - clamp((flight?.dip ?? 0) * 4)));
     gl.uniform1f(U.rad, V.rad * dpr); gl.uniform1f(U.rim, V.rim * dpr); gl.uniform1f(U.unit, dpr); gl.uniform1f(U.count, cards.length);
     V.bend = 1.05 + (still.matches ? 0 : .5 * (flight ? Math.sin(Math.PI * clamp(flight.part ?? 0)) : clamp(Math.abs(scrollY / vh - s) * 4))); gl.uniform1f(U.bend, V.bend); gl.uniform1f(U.sway, -2.2 + pos * .09 - (1 - rise) * .3 + glint * .3); gl.uniform1f(U.glint, Math.abs(glint)); gl.uniform1f(U.stir, slipped); gl.uniform1f(U.swell, swell); follow(pan[0], pan[1] + V.deal * .8); gl.uniform2f(U.drag, ...drag); gl.uniform2f(U.seed, seed[0] + pos * .15, seed[1] + rise * .15); gl.uniform1f(U.full, full); gl.uniform1f(U.mag, mag);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -240,21 +240,27 @@
   // passing the rest. Between two slides that aren't neighbours the glass eases
   // off, crosses the small sheet, and closes in again.
   let flying = false;
-  function fly(to) {
+  // Leaving for another page, or arriving from one: the light on the cards goes down
+  // or comes up, and they slide a little the way the lens is going.
+  let lamp = document.documentElement.classList.contains('came') ? 0 : 1, going = -1; const drift = () => going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1);
+  const light = (to, time, start = performance.now(), from = lamp) => new Promise(done => requestAnimationFrame(function step(now) { const t = clamp((now - start) / time); lamp = mix(from, to, ease(t)); if (!flying) draw(shown ?? scrollY / V.vh); if (t < 1) requestAnimationFrame(step); else done(); }));
+  window.lift = () => { if (!V || flying) return new Promise(r => setTimeout(r, 380)); going = -1; const up = V.rise > .5; if (up) fly(-1, 560); return Promise.all([light(0, up ? 460 : 400), up && new Promise(r => setTimeout(r, 580))]); };
+  window.lower = () => { flying = false; going = 1; light(1, 500); };
+  function fly(to, lifting) {
     if (flying) return;
     const out = to < 0, land = () => { flying = false; glint = 0; scrollTo({ top: out ? 0 : links[to].parentNode.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); wake(); };
     const down = !out && V.rise < .1; if (still.matches) return land();
     const { rise, pan, pos } = V, end = out ? [(V.across - 1) / 2, (V.down - 1) / 2] : spot(to), goal = out ? 0 : 1, next = out ? Math.round(pos) : to;
     const far = Math.hypot(end[0] - pan[0], end[1] - pan[1]), across = rise > .9 && !out, begin = rise < .1 ? next : pos, from = Math.round(begin), home = !out && card[to] === card[PILE], // coming back to the stack finds it as it was left, already on that card
-      dealt = home && across && card[Math.round(pos)] !== card[PILE] ? to - PILE : V.deal, deal = out ? 0 : home ? to - PILE : dealt, time = across ? 640 + Math.min(far, 3) * 70 : 900;
+      dealt = home && across && card[Math.round(pos)] !== card[PILE] ? to - PILE : V.deal, deal = out ? 0 : home ? to - PILE : dealt, time = lifting ?? (across ? 640 + Math.min(far, 3) * 70 : 900);
     const stay = across && within(pos) && within(to); flying = true; reseed(out || rise < .1); const start = performance.now(); let then = start;
     requestAnimationFrame(function step(now) {
       const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 && !stay ? .6 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < begin ? -1 : 1);
-      if (t === 1) return land();
+      if (t === 1 && !lifting) return land();
       // Line the slide up first and then close in; on the way out, the reverse.
       const slide = across ? r : out ? 1 - ease(clamp((1 - r) * 1.6)) : ease(clamp(r * 1.6)), arc = Math.sin(t * Math.PI);
       draw(0, { up: !out, from, part: r, deal: mix(dealt, deal, r), rise: mix(rise, goal, r), pan: [0, 1].map(k => mix(pan[k], end[k], slide)), pos: mix(begin, next, r), to: next, dip: across ? arc * clamp((far - 1) * 1.4, 0, .8) : 0 });
-      requestAnimationFrame(step);
+      if (t < 1) requestAnimationFrame(step);
     });
   }
   function tick(now) {
@@ -297,7 +303,7 @@
 
   const font = Promise.race([document.fonts.load('500 40px ' + getComputedStyle(document.documentElement).getPropertyValue('--face'), 'Aa'), new Promise(done => setTimeout(done, 2500))]).catch(() => 0);
   Promise.all(links.map(a => a.dataset.src && new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = a.dataset.src; }))).then(p => font.then(() => p)).then(p => {
-    pictures = p; document.body.classList.add('glass'); measure();
+    pictures = p; document.body.classList.add('glass'); measure(); if (!lamp) { going = 1; light(1, 560); }
     addEventListener('scroll', wake, { passive: true }); addEventListener('wheel', push, { passive: false }); addEventListener('keydown', press);
     const open = document.querySelector('.empty');
     open.onclick = e => { const i = under(e); if (i >= 0) fly(i); };

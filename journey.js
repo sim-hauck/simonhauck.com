@@ -26,11 +26,12 @@
   function unwrap() { page.parentElement.classList.remove('journey'); rail.remove(); page.querySelectorAll(':scope > section').forEach(flat); }
   function measure() {
     const glass = document.querySelector('.bevel').getBoundingClientRect(); lens = glass.height; middle = glass.top + lens / 2;
+    const snug = innerWidth < 900;
     for (const s of steps) { s.el.style.height = ''; s.el.classList.remove('long'); }
     for (const s of steps) s.h = s.stay.offsetHeight;
     steps.forEach((s, i) => {
       const long = s.h > lens - 72, at = middle - s.h / 2; s.long = long; s.el.classList.toggle('long', long);
-      s.stay.style.top = long ? '' : at + 'px'; s.el.style.height = s.h + (long ? 0 : lens * .4) + 'px'; s.el.style.setProperty('margin-bottom', (i < steps.length - 1 ? lens * .5 : 0) + 'px', 'important');
+      s.stay.style.top = long ? '' : at + 'px'; s.el.style.height = s.h + (long ? 0 : lens * (snug ? .26 : .4)) + 'px'; s.el.style.setProperty('margin-bottom', (i < steps.length - 1 ? lens * (snug ? .2 : .5) : 0) + 'px', 'important');
       if (s.first) s.section.style.scrollMarginTop = (long ? glass.top + 40 : at - 12) + 'px';
     });
     // The last one holds until the page ends.

@@ -51,7 +51,6 @@
     --t-display: clamp(76px, 8vw, 124px);
   }
 }
-@view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
 
 * { box-sizing: border-box; margin: 0; min-width: 0; }
@@ -706,7 +705,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; bord
 .case, .gallery {
   color-scheme: dark; background: #0b0c0e; color: var(--ink);
   --milk: #0b0c0e; --card: #17181c; --mist: #1f2127; --ink: #fff; --blue: #8b9bff; --soft: #b4b6bf; --line: rgb(255 255 255 / .18);
-  --side: 10px; --under: 22px; --rim: 14px; --round: 48px; --over: calc(var(--top) + 16px); --edge: calc(var(--side) + clamp(24px, 6.6vw, 56px) + var(--safe));
+  --side: 10px; --under: 22px; --rim: 14px; --round: 48px; --over: calc(var(--top) + 16px); --edge: calc(var(--side) + clamp(18px, 4.7vw, 56px) + var(--safe));
 }
 /* The lens itself. The wide shadow dims whatever is off the glass. */
 body.case::after, body.gallery::after, .film, .bevel, .shine { content: ""; position: fixed; z-index: 3; pointer-events: none; top: var(--over); left: var(--side); right: var(--side); height: calc(100svh - var(--over) - var(--under)); border-radius: var(--round); }
@@ -2187,3 +2186,65 @@ body.sheeted::after { box-shadow: none; }
   :is(.case, .glass) .legend.legend.open ul { right: -42px; }
 }
 @media screen and (max-width: 899px) and (max-height: 499px) { .pager.pager { top: calc((var(--top) - 44px) / 2); right: calc(var(--edge) + 48px); } :is(.case, .glass) .legend.legend.legend { right: calc(var(--edge) + 100px); } }
+
+/* The notches say where you are, so the browser's own scroll bar isn't needed. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+/* On phones every line of text runs to the right-hand margin, and pictures beside
+   text give it more of the row. */
+@media screen and (max-width: 599px) {
+  .case.case.case.case.case:not(.resume) .body :is(.beat, .outline, .outline > div, .say, .side, .shots, .bits, .panes) :is(p, figcaption):not(#x):not(#y) { max-width: none !important; text-wrap: pretty; }
+  .case.case.case.case.case:not(.resume) .body .bits.row:not(.steps):not(#x) > li { grid-template-columns: 76px 1fr; column-gap: 16px; }
+  /* The whole Spotify setting, rings and sliders together, on one screen. */
+  .case.case.case.case.case:not(.resume) .body > section > .dial.dial:not(#x) { row-gap: 0; }
+  .case.case.case.case.case .body .dial.dial > .rings { width: min(100%, 27svh); min-width: 150px; justify-self: center; }
+  .case.case.case.case.case .body .dial.dial > .say:not(#x) { margin: 12px 0 14px !important; }
+  .case.case.case.case.case .body .dial.dial > .set { gap: 6px; }
+  .case.case.case.case.case .body .dial.dial > .set > label { margin: 0 !important; row-gap: 0; }
+  .case.case.case.case.case .body .dial.dial > .set :is(b, output) { font-size: 18px; line-height: 1.25; }
+  .case.case.case.case.case .body .dial.dial > .set small { font-size: 15px; line-height: 1.3; }
+  .case.case.case.case.case .body .dial.dial > .set input { height: 40px; }
+}
+@media screen and (max-width: 389px) {
+  .case.case.case.case.case .body .dial.dial > .say:not(#x) > p:not(#y) { font-size: 15.5px !important; letter-spacing: -.015em !important; }
+  .case.case.case.case.case .body .dial.dial > .set button { white-space: nowrap; padding-inline: 0; font-size: 16px; }
+}
+@media screen and (max-width: 599px) and (max-height: 619px) {
+  .case.case.case.case.case .body .dial.dial > .rings { min-width: 0; width: 118px; }
+  .case.case.case.case.case .body .dial.dial > .say:not(#x) { margin: 8px 0 !important; }
+  .case.case.case.case.case .body .dial.dial > .set { gap: 2px; }
+  .case.case.case.case.case .body .dial.dial > .set input { height: 32px; }
+}
+
+/* From page to page. What the lens was over goes dark and slides a little the way it
+   came; the next page does the same in reverse, and the lens settles on it (glide.js).
+   In between, only the bar and the lens, waiting at the foot of the screen, are there. */
+@media screen {
+  .leaving body { pointer-events: none; }
+  :is(.leaving, .came), :is(.leaving, .came) body { overflow-x: clip; }
+  .leaving :is(.sheet, body.case > :is(header, main, footer)), .came :is(.sheet, body.case > :is(header, main, footer)) { opacity: 0 !important; translate: calc(var(--way, 1) * -7vw) 0 !important; }
+  .came :is(.sheet, body.case > :is(header, main, footer)) { translate: calc(var(--way, 1) * 7vw) 0 !important; }
+  .came.lit :is(.sheet, body.case > :is(header, main, footer)) { opacity: 1 !important; translate: 0 0 !important; }
+  .leaving :is(.sheet, body.case > :is(header, main, footer)) { transition: opacity .44s ease-in-out, translate .56s ease-in-out !important; }
+  .came.lit :is(.sheet, body.case > :is(header, main, footer)) { transition: opacity .5s ease-out, translate .7s cubic-bezier(.2, .7, .2, 1) !important; }
+  .came body.board:not(.glass)::after, .came.wait body::after { content: ""; position: fixed; z-index: 4; pointer-events: none; left: 10px; right: 10px; top: calc(100svh - 34px); height: 200px; border-radius: 48px; border: 1px solid rgb(200 210 255 / .26); opacity: 1; }
+}
+@media screen and (min-width: 900px) { .came body.board:not(.glass)::after, .came.wait body::after { left: max(5.6vw, (100vw - 1560px) / 2); right: max(5.6vw, (100vw - 1560px) / 2); top: calc(100svh - 46px); border-radius: clamp(80px, 12.5svh, 116px); } }
+
+.around.alone .mini:not(:first-child) { visibility: hidden; }
+
+/* The resume on a phone: where, large, once; then the job, when, and what I did, each
+   a clear step down from the last. */
+@media screen and (max-width: 899px) {
+  .resume.resume.resume .journey { --rail: 11px; }
+  .resume.resume.resume .journey .stay { padding-left: 38px; }
+  .resume.resume.resume .journey .stay > :is(.where, h2):not(#x) { font: 500 clamp(34px, 9.6vw, 48px)/1.04 var(--face) !important; letter-spacing: -.035em !important; margin: 0 0 20px !important; }
+  .resume.resume.resume .journey .roles > li:not(:first-child) .where { display: none; }
+  .resume.resume.resume .journey .roles .stay > h3:not(#x) { font: 500 clamp(22px, 6vw, 28px)/1.18 var(--face); letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+  .resume.resume.resume .journey .roles .stay > time:not(#x) { display: block; margin: 5px 0 0; font-size: 17px; line-height: 1.35; color: var(--ground); text-align: left; }
+  .resume.resume.resume .journey .stay > p:not(#x) { margin-top: 12px !important; font-size: 17px; line-height: 1.45; color: #cfcfd3; max-width: 34em; text-wrap: pretty; }
+  .resume.resume.resume .journey .stay > p a { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .resume.resume.resume .journey .stay > .cols.cols h3:not(#x) { font-size: 19px; line-height: 1.25; color: #fff; }
+  .resume.resume.resume .journey .stay > .cols.cols :is(li, p):not(#x), .resume.resume.resume .journey .stay > ul li { font-size: 16px; line-height: 1.4; color: #cfcfd3; }
+}

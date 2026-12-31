@@ -54,14 +54,23 @@
       if (best.high <= room) break;
     }
     const y0 = top + Math.max(0, (room - best.high) / 2);
-    cards.forEach((c, i) => {
-      const a = best.at[i]; Object.assign(c, a, { x: x0 + a.x, y: y0 + a.y });
-      c.el.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`;
-      // The first card is drawn again at its small size, so it stays sharp.
-      if (!c.part) { const k = Math.min(devicePixelRatio || 1, 2); drawHero(c.shell.querySelector('.hero canvas'), Math.round(c.w * k), Math.round(c.h * k), c.s * k); }
-      c.shell.style.cssText = `width:${vw}px;transform:scale(${c.s}) translate(${-c.left}px,${-c.up}px)`;
-    });
+    cards.forEach((c, i) => { const a = best.at[i]; lay(c, { ...a, x: x0 + a.x, y: y0 + a.y }); });
   }
+  function lay(c, at) {
+    Object.assign(c, at); const { vw } = V;
+    c.el.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`;
+    // The first card is drawn again at its small size, so it stays sharp.
+    if (!c.part) { const k = Math.min(devicePixelRatio || 1, 2); drawHero(c.shell.querySelector('.hero canvas'), Math.round(c.w * k), Math.round(c.h * k), c.s * k); }
+    c.shell.style.cssText = `width:${vw}px;transform:scale(${c.s}) translate(${-c.left}px,${-c.up}px)`;
+  }
+  // Arriving, there's only the first card, in the middle, for the lens to come down
+  // on. The rest are put out once it has, for when you step back.
+  let whole = null;
+  function alone() {
+    const c = cards[0], s = V.vw < 900 ? .56 : .46; whole = { s: c.s, x: c.x, y: c.y, w: c.w, h: c.h }; around.classList.add('alone');
+    lay(c, { s, w: c.W * s, h: c.H * s, x: V.cx - c.W * s / 2, y: V.cy - c.H * s / 2 });
+  }
+  function together() { if (whole) { lay(cards[0], whole); whole = null; around.classList.remove('alone'); } }
   // Where a card's section really is, in the page.
   function range(c) {
     const t = (c.part || document.querySelector('body > header .hero')).getBoundingClientRect().top + scrollY - c.lip;
@@ -93,7 +102,7 @@
   }
   const middle = () => { const doc = scrollY + V.cy; return { ...match(doc), doc }; };
   // Fly to a card, back to where we were (true), or out to all of them (null).
-  function fly(card) {
+  function fly(card, time = 900) {
     if (flying || !V) return;
     settle(); // measure the page at its real size
     if (card && card !== true) { const [a] = range(card), clear = card.part && !gallery ? parseFloat(getComputedStyle(card.part).scrollMarginTop) - card.lip : card.part ? V.y + 60 : a; scrollTo({ top: Math.max(0, a - clear), behavior: 'instant' }); }
@@ -101,10 +110,13 @@
     if (still.matches) { rise = to; pager?.set(!!to, here, titles); return draw(at); }
     flying = true; pager?.set(!!to, here, titles);
     requestAnimationFrame(function step(now) {
-      const t = clamp((now - start) / 900); window.slip?.(card ? t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0 : t < .7); rise = t === 1 ? to : mix(from, to, ease(t)); draw(at);
-      if (t < 1) requestAnimationFrame(step); else { flying = false; dispatchEvent(new Event('scroll')); } // the menu label reads the page where it landed
+      const t = clamp((now - start) / time); window.slip?.(card ? t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0 : t < .7); rise = t === 1 ? to : mix(from, to, ease(t)); draw(at);
+      if (t < 1) requestAnimationFrame(step); else { flying = false; if (rise === 1) together(); lifted?.(); dispatchEvent(new Event('scroll')); } // the menu label reads the page where it landed
     });
   }
+  let lifted = null;
+  window.lift = () => flying || !V || !rise ? new Promise(r => setTimeout(r, 380)) : new Promise(r => { lifted = r; fly(null, 560); }).then(() => { lifted = null; });
+  window.lower = () => { if (rise < 1) fly(true); };
   const find = e => { const el = e.target.closest('.mini'); return cards.find(c => c.el === el); };
   around.addEventListener('click', e => fly(rise === 1 ? null : find(e) || true));
   // Zoomed out, any attempt to scroll brings the lens back.
@@ -114,10 +126,10 @@
     if (e.key === 'Escape' && !document.querySelector('.menu[open]')) return fly(rise === 1 ? null : true);
     if (rise < 1 && ['ArrowDown', 'PageDown', ' ', 'Enter', 'Home', 'End', 'ArrowUp'].includes(e.key) && !e.target.closest('.top')) back(e);
   });
-  addEventListener('focusin', e => { if (rise < 1 && !flying && page.some(p => p.contains(e.target))) { rise = 1; draw(); } });
+  addEventListener('focusin', e => { if (rise < 1 && !flying && page.some(p => p.contains(e.target))) { rise = 1; together(); draw(); } });
   addEventListener('scroll', () => { if (!flying) light(); }, { passive: true });
   let w = innerWidth, h = innerHeight, timer;
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; lower(0); settle(); build(); draw(); }, 200); });
+  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; around.classList.remove('alone'); lower(0); settle(); build(); draw(); }, 200); });
 
   // The same row of stops as on the case studies.
   const nav = document.querySelector('.legend'), stops = nav && [...nav.querySelectorAll('a')].map(a => document.querySelector(a.getAttribute('href')));
@@ -136,7 +148,7 @@
     body.append(around, ...(pager ? [pager.nav] : [])); build(); body.classList.add('sheeted');
     // Arriving at the top: show the small screens, then let the lens rise.
     const fresh = scrollY < 4 && !location.hash && !still.matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
-    if (fresh) { rise = 0; draw(middle()); pager?.set(false, here, titles); root.classList.remove('wait'); setTimeout(() => { if (rise === 0) fly(true); }, 700); }
+    if (fresh) { rise = 0; alone(); draw(middle()); pager?.set(false, here, titles); root.classList.remove('wait'); setTimeout(() => { if (rise === 0) fly(true); }, root.classList.contains('came') ? 340 : 700); }
     else { draw(); root.classList.remove('wait'); }
   });
 })();

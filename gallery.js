@@ -8,6 +8,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
   const names = covers.map(b => b.querySelector('b').textContent);
+  let lamp = document.documentElement.classList.contains('came') ? 0 : 1, going = 1; // the light on the cards, for leaving and arriving
 
   const program = (vs, fs, uniforms) => {
     const p = gl.createProgram();
@@ -165,7 +166,7 @@
     // The same piece of glass as on every other page: see lens.js.
     const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 12 : 40, w = vw - side * 2, h = vh - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
     V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, bar: (top - foot) / 2, peek: snug ? 34 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
-    const line = V.line = snug ? Math.min(56, Math.max(24, vw * .066)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
+    const line = V.line = snug ? Math.min(56, Math.max(18, vw * .047)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
     // The cards, as on the landing page: each the shape of the lens, two across.
     const cols = 2, gap = tall ? 7 : 8, low = 8, rows = Math.ceil(covers.length / cols), room = vh - top - V.peek - (snug ? 40 : 48), cw = Math.floor(Math.min((w - line * 2) * (tall ? .86 : snug ? .8 : .62) / cols - gap, (room - low * (rows - 1)) / rows * w / h) * dpr) / dpr, ch = Math.round(cw * h / w * dpr) / dpr;
     Object.assign(V, { cw, ch, full: w / cw, drop: (top + (vh - V.peek - top) / 2) - (vh / 2 + V.bar) });
@@ -248,9 +249,9 @@
   // all the cards, 1 is a picture under the glass. On the way the lens comes down on
   // the card, and before it has quite landed the picture slides in after it.
   function draw(s, flight) {
-    const { vw, vh, dpr, w, h } = V, up = flight ? flight.up : clamp(s / V.lead), rise = clamp(up / .62), into = ease(clamp((up - .56) / .44)), cy = V.cy = vh / 2 + V.bar, go = ease(rise), pos = flight ? flight.pos : place(s);
+    const { vw, vh, dpr, w, h } = V, up = V.up = flight ? flight.up : clamp(s / V.lead), rise = clamp(up / .62), into = ease(clamp((up - .56) / .44)), cy = V.cy = vh / 2 + V.bar, go = ease(rise), pos = flight ? flight.pos : place(s);
     const a = stops[flight ? flight.from : Math.floor(pos)], b = stops[flight ? flight.to : Math.min(stops.length - 1, Math.ceil(pos))], part = flight ? flight.part : pos % 1, other = a.pic !== b.pic;
-    const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, ly = V.ly = cy + (vh - V.peek + h / 2 - cy) * (1 - rise) ** 2 / zoom;
+    const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, slide = going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1), ly = V.ly = cy + (vh - V.peek + h / 2 - cy) * (1 - rise) ** 2 / zoom;
     V.up = up; V.pos = pos;
     const now = stops[flight ? flight.to : Math.round(pos)], shownBar = clamp(up * 5 - 3.4), bar = bars[open];
     bar.nav.style.opacity = shownBar; bar.nav.style.visibility = shownBar ? 'visible' : 'hidden'; bar.mark(now.pic);
@@ -265,17 +266,17 @@
     const enter = (1 - into) * (w + 12), W = V.W, H = V.H, mx = w / 2, my = h / 2;
     gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.viewport(0, 0, W, H); gl.clearColor(.064, .066, .07, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     // The open card leaves to the left; the ones on its right part the other way.
-    if (into < 1) covers.forEach((_, k) => put(faces[k][1].tex, mx + (V.spots[k][0] - pan[0]) * zoom + into * (w + 12) * (V.spots[k][0] > V.spots[open][0] + 1 ? 1 : -1), my + (V.spots[k][1] - pan[1]) * zoom - low, V.cw * zoom, V.ch * zoom, 6 * Math.min(zoom, 2), W, H, 1));
+    if (into < 1) covers.forEach((_, k) => put(faces[k][1].tex, mx + (V.spots[k][0] - pan[0] - slide * V.cw) * zoom + into * (w + 12) * (V.spots[k][0] > V.spots[open][0] + 1 ? 1 : -1), my + (V.spots[k][1] - pan[1]) * zoom - low, V.cw * zoom, V.ch * zoom, 6 * Math.min(zoom, 2), W, H, 1, lamp));
     // Pictures keep to their own part of the glass, clear of the small ones.
     if (there) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, Math.round(mix(w, V.view[2], there) * dpr), Math.round(mix(h, V.view[3], there) * dpr)); }
     for (const [s, x, amount] of other ? [[a, -part * step, 1], [b, (1 - part) * step, 1]] : [[a, 0, 1]]) {
-      const p = pics[s.pic], X = V.mid[0] + x + enter, at = other ? s.at : mix(a.at, b.at, part); if (into > 0) put(p.live ?? p.tex, X, V.mid[1] - at, p.w, p.h, V.snug ? 6 : 14, W, H, 1);
-      if (into > 0) scratch(marks(s), X * dpr, H / 2, W, H, W, H, 1, amount);
+      const p = pics[s.pic], X = V.mid[0] + x + enter, at = other ? s.at : mix(a.at, b.at, part); if (into > 0) put(p.live ?? p.tex, X, V.mid[1] - at, p.w, p.h, V.snug ? 6 : 14, W, H, 1, lamp);
+      if (into > 0) scratch(marks(s), X * dpr, H / 2, W, H, W, H, 1, amount * lamp);
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, seen); gl.generateMipmap(gl.TEXTURE_2D);
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.043, .047, .055, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (bare > .004) covers.forEach((_, k) => put(faces[k][0].tex, vw / 2 + V.spots[k][0] - pan[0], cy + V.spots[k][1] - pan[1], V.cw, V.ch, 6, canvas.width, canvas.height, -1, bare, true));
+    if (bare > .004) covers.forEach((_, k) => put(faces[k][0].tex, vw / 2 + V.spots[k][0] - pan[0] - slide * V.cw, cy + V.spots[k][1] - pan[1], V.cw, V.ch, 6, canvas.width, canvas.height, -1, bare * lamp, true));
     gl.useProgram(glass.p); gl.bindTexture(gl.TEXTURE_2D, seen); const u = glass.u; gl.uniform1i(u.worn, 1);
     gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform4f(u.at, vw / 2 * dpr, ly * dpr, V.w / 2 * dpr, h / 2 * dpr);
     gl.uniform1f(u.rad, V.rad * dpr); gl.uniform1f(u.rim, V.rim * dpr); gl.uniform1f(u.unit, dpr); gl.uniform1f(u.glint, Math.abs(glint)); gl.uniform1f(u.stir, slipped); gl.uniform1f(u.swell, swell); follow(pan[0] / V.cw + (other ? part * way : 0), pan[1] / V.ch + (other ? 0 : mix(a.at, b.at, part) / h)); gl.uniform2f(u.drag, ...drag); gl.uniform2f(u.seed, seed[0] + pos * .15, seed[1] + up * .15); gl.uniform1f(u.sway, -2.2 + pos * .09 - (1 - rise) * .3 + glint * .3);
@@ -283,19 +284,23 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   // Set the lens down on one stop, or lift it off to see all the cards (-1).
-  function fly(to) {
+  // Leaving for another page, or arriving from one (see lens.js).
+  const light = (to, time, start = performance.now(), from = lamp) => new Promise(done => requestAnimationFrame(function step(now) { const t = clamp((now - start) / time); lamp = mix(from, to, ease(t)); if (!flying) draw(shown ?? scrollY / V.vh); if (t < 1) requestAnimationFrame(step); else done(); }));
+  window.lift = () => { if (!V || flying) return new Promise(r => setTimeout(r, 380)); going = -1; const up = V.up > .5; if (up) fly(-1, 600); return Promise.all([light(0, up ? 480 : 400), up && new Promise(r => setTimeout(r, 620))]); };
+  window.lower = () => { flying = false; going = 1; light(1, 500); };
+  function fly(to, lifting) {
     if (flying || !V) return;
     const out = to < 0, land = () => { flying = false; glint = 0; scrollTo({ top: out ? 0 : stops[to].el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); wake(); };
     const down = !out && V.up < .1; if (still.matches) return land();
     const { up, pos } = V, from = up > .1 ? Math.round(pos) : to, next = out ? from : to, goal = out ? 0 : 1, across = up > .9 && !out;
-    const time = across ? 860 : 1300, start = performance.now(); let then = start;
+    const time = lifting ?? (across ? 860 : 1300), start = performance.now(); let then = start;
     flying = true; reseed(out || up < .1); roll(-1);
     requestAnimationFrame(function step(now) {
       const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 ? out ? .6 : .2 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < from ? -1 : 1);
-      if (t === 1) return land();
+      if (t === 1 && !lifting) return land();
       const u = mix(up, goal, r);
       draw(0, { from, to: next, goal: !out, part: from === next ? 0 : r, pos: mix(from, next, r), up: u, pan: ease(clamp(u * 2)) });
-      requestAnimationFrame(step);
+      if (t < 1) requestAnimationFrame(step);
     });
   }
   // Open a project's card. Its first picture has to be there before the lens sets off.
@@ -348,7 +353,7 @@
   const here = () => V.up > .9 ? stops[Math.round(V.pos)].pic : null;
   Promise.all([document.fonts.ready, ...covers.map((b, k) => { const i = art[k] = new Image(); i.src = b.dataset.src; return i.decode().catch(() => { art[k] = null; }); })]).then(async () => {
     history.scrollRestoration = 'manual'; scrollTo(0, 0); // a visit starts at the cards
-    document.body.classList.add('glass'); measure();
+    document.body.classList.add('glass'); measure(); if (!lamp) light(1, 560);
     addEventListener('scroll', wake, { passive: true }); addEventListener('wheel', push, { passive: false }); addEventListener('keydown', press);
     covers.forEach((b, k) => { b.onclick = () => unfold(k); b.onpointerenter = () => load(pics.find(p => p.of === k)); });
     main.addEventListener('click', e => { if (flying) return; const i = under(e); if (i === -1) fly(-1); else if (i !== null) hold(pics[i]); });

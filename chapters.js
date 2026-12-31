@@ -111,7 +111,10 @@
   // Putting the glass down is one movement: the bend follows how high the glass is,
   // so it builds, eases away and is flat the moment the glass touches.
   const near = t => t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0;
-  const zoom = to => { if (busy || !V) return; settle(); pager.set(!!to, now, titles); const from = rise; run(900, t => { window.slip?.(to ? near(t) : t < .7); rise = t === 1 ? to : mix(from, to, ease(t)); draw(); }, () => { told(); }); };
+  const zoom = (to, time = 900) => { if (busy || !V) return; settle(); pager.set(!!to, now, titles); const from = rise; run(time, t => { window.slip?.(to ? near(t) : t < .7); rise = t === 1 ? to : mix(from, to, ease(t)); draw(); }, () => { told(); lifted?.(); }); };
+  let lifted = null;
+  window.lift = () => busy || !V || !rise ? new Promise(r => setTimeout(r, 380)) : new Promise(r => { lifted = r; zoom(0, 560); }).then(() => { lifted = null; });
+  window.lower = () => { if (rise < 1) zoom(1); };
 
   // The label, the address and the chevrons follow along.
   const mark = notches(nav, links.map(a => a.textContent), i => go(i));
@@ -232,7 +235,7 @@
     scrollTo({ top: 0, behavior: 'instant' }); build(); body.classList.add('sheeted', 'chaptered'); root.classList.add('chapters'); show(now); told();
     scrollTo({ top: Math.min(kept ?? (part && part !== chapters[now].parts[0] ? down(part) : 0), end()), behavior: 'instant' });
     // Arriving at the top: show the small sheet, then let the lens rise.
-    const fresh = asked < 0 && kept === undefined && !still.matches;
-    if (fresh) { rise = 0; draw(); pager.set(false, now, titles); root.classList.remove('wait'); setTimeout(() => { if (rise === 0) zoom(1); }, 700); } else { draw(); root.classList.remove('wait'); }
+    const came = root.classList.contains('came'), fresh = (came || asked < 0) && kept === undefined && !still.matches;
+    if (fresh) { rise = 0; draw(); pager.set(false, now, titles); root.classList.remove('wait'); setTimeout(() => { if (rise === 0 && !busy) zoom(1); }, came ? 340 : 700); } else { draw(); root.classList.remove('wait'); }
   });
 })();
