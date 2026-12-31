@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spotify, Simon Hauck</title>
+<meta name="description" content="A student project on improving music discovery in Spotify.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="style.css?v=e56568">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='5' y='1' width='7' height='14' fill='%232438f5'/%3E%3C/svg%3E">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
+<script>document.documentElement.classList.add('wait')</script>
+</head>
+<body class="case spotify">
+<div class="top">
+  <a href="index.html">Simon Hauck</a>
+  <details class="menu">
+    <summary class="here"><i></i><span>Menu</span><span>Work</span></summary>
+    <nav aria-label="Site">
+      <a href="toby.html">Toby 2.0</a>
+      <a href="ohme.html">OHME!</a>
+      <a href="spotify.html" aria-current="page">Spotify</a>
+      <a href="sage.html">Sage Advice</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="resume.html">Resume</a>
+      <a href="mailto:simonmhauck@gmail.com">Email</a>
+    </nav>
+  </details>
+  <nav class="links" aria-label="Main">
+    <a href="gallery.html">Gallery</a>
+    <a href="resume.html">Resume</a>
+    <a href="mailto:simonmhauck@gmail.com">Email</a>
+  </nav>
+</div>
+<header>
+  <div class="hero" data-ground="#1fc06a" data-src="img/spotify/banner-s.webp" data-fit="whole" data-focus=".5">
+  <canvas aria-hidden="true"></canvas>
+  <h1>Spotify</h1>
+  <p class="lede">Spotify gives you exactly what you want, almost to a fault.</p>
+  <p class="note">A student research project, and the setting I designed from it.</p>
+  <p class="note">December 2024</p>
+  </div>
+</header>
+<main>
+  <nav class="legend" aria-label="Sections">
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#interviews">Research</a></li>
+      <li><a href="#design">Design</a></li>
+      <li class="cursor" aria-hidden="true"></li>
+    </ul>
+  </nav>
+<div class="body">
+<section id="overview" aria-label="Overview">
+<div class="plate intro">
+<div class="beat open">
+<p>Spotify is very good at playing what you already like. The complaint I kept hearing was that it stops&nbsp;there.</p>
+</div>
+<div class="outline">
+<div><h2>The problem</h2><p>Smart Shuffle is meant to find new music, but mostly plays songs people already&nbsp;know.</p></div>
+<div><h2>The objective</h2><p>Learn what people mean when they ask for new music, and how Spotify could deliver&nbsp;it.</p></div>
+<div><h2>My role</h2><p>All of it: interviews, testing, personas and design, as a student at Capilano&nbsp;University.</p></div>
+<div><h2>The outcome</h2><p>Manage Algorithm, a concept for a setting that lets you choose how far Spotify strays from your&nbsp;taste.</p></div>
+</div>
+</div>
+<div class="card dial" style="--nw:200;--vw:152.5;--h:208;--half:78">
+<div class="say"><p><span class="fig">Fig. 1.1</span> The setting I designed. Try it&nbsp;yourself.</p></div>
+<div class="rings" aria-hidden="true"><b class="limit"><i class="v"></i><i class="n"></i></b><i class="pill"></i><i class="dot"></i></div>
+<div class="set">
+<label class="n"><b>Newness</b><output>50%</output><small>How many songs are new, not familiar</small><input type="range" min="0" max="100" value="50" data-k="n" style="--at:50"></label>
+<label class="v"><b>Variety</b><output>25%</output><small>How many genres, even ones you rarely play</small><input type="range" min="0" max="100" value="25" data-k="v" style="--at:25"></label>
+<label class="p"><b>Proximity</b><output>35%</output><small>How far from your usual taste to cast the net</small><input type="range" min="0" max="100" value="35" data-k="p" style="--at:35"></label>
+<div class="who" role="group" aria-label="Examples"><button type="button" data-set="15,10,10" aria-pressed="false">Close to home</button><button type="button" data-set="50,25,35" aria-pressed="true">Default</button><button type="button" data-set="94,69,93" aria-pressed="false">Further out</button></div>
+</div>
+</div>
+<div class="plate deep">
+<div class="say"><p>The algorithm replays the music you already know, and rarely reaches the edges of your taste.</p></div>
+<div class="art" data-scene="middle" role="img" aria-label="Three rings, dark in the middle and faint at the edge."></div>
+</div>
+<div class="frame exhibit sketch few-words big-words">
+<div class="say"><p>I wasn’t only hearing it in interviews. This post on Reddit had 16,500 upvotes in less than a&nbsp;day.</p></div>
+<div class="shots"><figure>
+<img src="img/spotify/meme.webp" width="450" height="582" loading="lazy" decoding="async" alt="A Reddit post titled “The. Same. 30. Songs. Everytime.” In a scene from Seinfeld, a clerk with the Spotify logo for a face says “I know how to shuffle music.” Jerry answers, “I don’t think you do.”">
+<figcaption><span class="fig">Fig. 1.2</span> It’s a common complaint</figcaption>
+</figure></div>
+</div>
+</section>
+
+<section id="interviews">
+<div class="plate">
+<div class="beat">
+<h2>Talking to listeners</h2>
+<div>
+<p>I assumed the algorithm was trapping people in a bubble, so I interviewed three listeners. It was more complicated than that. New music mattered to everyone, but two of them preferred to find it outside Spotify, at the bar or from a friend. What they shared was the frustration of an algorithm that recycles the same songs. Even so, nobody had seriously considered leaving. Moving all their music was too much hassle.</p>
+<p>They liked how well Spotify holds a vibe, and features like Wrapped. What they missed was a more human touch, closer to a friend’s playlist than an algorithm’s guess.</p>
+</div>
+<figure class="side"><div class="art" data-scene="three" role="img" aria-label="Three people. Two are alike and the third is different."><span class="tag t" style="--x:33;--y:66;--w:60%">Had plenty, but didn’t always enjoy it</span><span class="tag t" style="--x:84;--y:66;--w:34%">Enjoyed&nbsp;it, wanted&nbsp;more</span></div><figcaption><span class="fig">Fig. 2.1</span> All three heard new music. They didn’t all want the same&nbsp;amount.</figcaption></figure>
+</div>
+</div>
+<blockquote class="said same"><p>It’s wrong a lot, but it’s nice not to think.</p><footer>On Spotify’s daily playlists</footer></blockquote>
+</section>
+
+<section class="joined" id="experiment">
+<div class="plate cream stat">
+<div class="beat">
+<h2>Testing Smart Shuffle</h2>
+<div>
+<p>To see how wrong it was, I asked each person to turn on Smart Shuffle, which mixes suggestions into your own playlist, and look at the first 11 songs it added. A song from 1975 would count as new, as long as they’d never heard it.</p>
+<p>Their tastes were entirely different, but Spotify gave them familiar music at similar rates. That’s comfortable, and it can also become a feedback loop. When good-enough music falls into your lap, you’re less likely to go looking for more.</p>
+</div>
+</div>
+<div class="say"><p class="big">22</p><p>of the 33 songs it suggested were ones they already knew.</p><p class="sub">Most of the artists were familiar too, so even the discoveries felt underwhelming. It’s a small sample, but it matched what they’d told me.</p></div>
+<div class="art" data-scene="songs" data-cols="60" data-wide-cols="88" role="img" aria-label="33 songs. 22 are marked as already known."></div>
+</div>
+</section>
+
+<section class="joined" id="people">
+<div class="plate deep">
+<div class="beat">
+<h2>Two personas</h2>
+<div>
+<p>The interviews suggested that new songs weren’t the whole answer. People also wanted variety, from genres they didn’t usually hear, and each wanted a different amount. I&nbsp;turned that into two personas, and any single setting would let one of them down.</p>
+<p>Bob manages a store, and it isn’t long before he and his coworkers are bored of the same small loop. Jane works a boring office job and wants anything with energy, whatever the genre.</p>
+</div>
+<figure class="side"><div class="art" data-scene="roam" role="img" aria-label="Bob’s circle is small and Jane’s is much wider."><span class="tag l t" style="--x:0;--y:80;--w:46%">Bob, 24<small>New music that won’t ruin the mood of the store</small></span><span class="tag l t" style="--x:50;--y:80;--w:50%">Jane, 26<small>Danceable music from anywhere it can be found</small></span></div><figcaption><span class="fig">Fig. 2.2</span> Bob stays close to home. Jane wants to go further.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section class="joined" id="journey">
+<div class="plate many">
+<div class="beat few-words">
+<h2>A day at Bob’s store</h2>
+<div>
+<p>I mapped one of Bob’s shifts to find where the algorithm lets him down. It isn’t when he picks the music. It’s when his playlist ends and Spotify takes over.</p>
+</div>
+<figure class="side"><div class="art" data-scene="clock" data-wide style="--a:1.25" role="img" aria-label="A clock face. Most of it is Bob’s playlist, and the rest is radio."><span class="tag n" style="--x:42;--y:62">His playlist</span><span class="tag n" style="--x:63;--y:26">Radio</span></div><figcaption><span class="fig">Fig. 2.3</span> The trouble starts when his playlist&nbsp;ends.</figcaption></figure>
+</div>
+<ul class="bits row steps" data-n="6" style="--n:6">
+<li><div class="art" data-scene="playlist" aria-hidden="true"></div><h3>Picks a playlist</h3><p>Unsure</p></li>
+<li><div class="art" data-scene="headphones" aria-hidden="true"></div><h3>Listens</h3><p>Confident</p></li>
+<li><div class="art" data-scene="ended" aria-hidden="true"></div><h3>The playlist ends</h3><p>Unsure again</p></li>
+<li><div class="art" data-scene="radio" aria-hidden="true"></div><h3>Radio takes over</h3><p>A little bored</p></li>
+<li><div class="art" data-scene="options" aria-hidden="true"></div><h3>Looks for a change</h3><p>Too many options</p></li>
+<li><div class="art" data-scene="shop" aria-hidden="true"></div><h3>Closes up</h3><p>Content, but bored</p></li>
+</ul>
+</div>
+<div class="plate many cream">
+<div class="beat few-words">
+<h2>Three principles</h2>
+<div>
+<p>“I never thought I’d like that sort of music” is one of the best feelings there is when you find something new. I wanted the recommendations to make room for it.</p>
+</div>
+<figure class="side"><div class="art" data-scene="room" data-wide style="--a:1.25" role="img" aria-label="A list of songs that parts to let a new one in."></div><figcaption><span class="fig">Fig. 2.4</span> A new song, with room made for&nbsp;it</figcaption></figure>
+</div>
+<div class="say title"><p>What the design had to&nbsp;do</p></div>
+<ul class="bits row" data-n="3" style="--n:3">
+<li><div class="art" data-scene="edge" aria-hidden="true"></div><h3>Encourage discovery</h3><p>Bring in music from the edge of someone’s taste, and remind them of what they loved months ago.</p></li>
+<li><div class="art" data-scene="friends" aria-hidden="true"></div><h3>Add a human touch</h3><p>Mix in playlists from friends, and from the community’s best curators.</p></li>
+<li><div class="art" data-scene="once" aria-hidden="true"></div><h3>Don’t overcomplicate</h3><p>Give each button one job. Shuffle shouldn’t also be where Smart Shuffle hides.</p></li>
+</ul>
+</div>
+</section>
+
+<section id="design">
+<div class="frame phones">
+<div class="beat">
+<h2>Manage Algorithm</h2>
+<div>
+<p>So I designed a setting that hands over the controls. It works like the aperture of a camera: open it to hear more from outside your usual taste, or close it to stay near home. It starts from your own habits, so you only touch it if you want to. It sits with the other settings, and one button puts everything back.</p>
+<p>The concept was hard enough to wrap your head around, so the interface had to be simple and look like the rest of Spotify’s settings. A percentage alone wasn’t enough feedback, so I drew a pill that changes with each control: a green orb for newness, a purple orb for variety and an outline for proximity.</p>
+</div>
+<figure class="side"><div class="art" data-scene="aperture" data-wide style="--a:1.7" role="img" aria-label="Two camera apertures. One is nearly closed and the other is wide open."><span class="tag" style="--x:24;--y:95">Closed, near home</span><span class="tag" style="--x:76;--y:95">Open, further out</span></div><figcaption><span class="fig">Fig. 3.1</span> It works like a camera’s&nbsp;aperture.</figcaption></figure>
+</div>
+<div class="say"><p><span class="fig">Fig. 3.2</span> The same setting, for three&nbsp;listeners</p></div>
+<div class="shots three">
+<figure><img decoding="async" src="img/spotify/default.webp" width="778" height="1587" loading="lazy" alt="Default settings."><figcaption>Default</figcaption></figure>
+<figure><img decoding="async" src="img/spotify/bob.webp" width="778" height="1577" loading="lazy" alt="Bob’s settings: high newness, medium variety and proximity."><figcaption>Bob</figcaption></figure>
+<figure><img decoding="async" src="img/spotify/jane.webp" width="775" height="1577" loading="lazy" alt="Jane’s settings: high newness, more variety, wide proximity."><figcaption>Jane</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section id="gateway">
+<div class="plate">
+<div class="beat some-words">
+<h2>Gateway songs</h2>
+<div>
+<p>Even with the settings wide open, a new genre can be hard to get into. Some songs make it easier: the ones that have already led fans of one genre into another. I&nbsp;called them gateway songs. Spotify has the data to find them, and could play one after your own music ends, then a few more if you like it. If you share it or add it to a playlist, it worked.</p>
+</div>
+<figure class="side"><div class="art" data-scene="gateway" data-wide style="--a:1.5" role="img" aria-label="Two overlapping circles, with the gateway song where they meet."><span class="tag" style="--x:20;--y:4">Your music</span><span class="tag" style="--x:50;--y:96">Gateway song</span><span class="tag" style="--x:80;--y:4">A new genre</span></div><figcaption><span class="fig">Fig. 3.3</span> A gateway song belongs to both worlds.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section class="joined" id="since">
+<div class="plate cream">
+<div class="beat few-words fewer-lines">
+<h2>What I learned</h2>
+<div>
+<p>My theory about the bubble came back inconclusive, and three interviews can only point you in a direction. What they pointed to was choice: a setting people can adjust for themselves, instead of one fix for everyone. With more time, I’d interview more listeners, and test whether the names newness, variety and proximity make sense to them.</p>
+</div>
+<figure class="side"><div class="art" data-scene="ways" data-wide style="--a:1.35" role="img" aria-label="A square, a circle and a triangle, each holding one listener."></div><figcaption><span class="fig">Fig. 3.4</span> Everyone felt limited, but each in a different way.</figcaption></figure>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer class="joined">
+  <a class="next" href="sage.html" data-ground="#9a78ff" data-src="img/sage/panel.webp" data-fit="whole" data-focus=".5"><canvas aria-hidden="true"></canvas><b>Sage Advice</b><span>A study of isolated seniors, and what would help them connect</span><i>Read the case study</i></a>
+</footer>
+<i id="caret" aria-hidden="true"></i>
+<script src="film.js?v=e56568"></script>
+<script src="plates.js?v=e56568"></script>
+<script src="legend.js?v=e56568"></script>
+<script src="dial.js?v=e56568"></script>
+<script src="tour.js?v=e56568"></script>
+<script src="edge.js?v=e56568"></script>
+<script src="card.js?v=e56568"></script>
+<script src="next.js?v=e56568"></script>
+<script src="hero.js?v=e56568"></script>
+<script src="wear.js?v=e56568"></script>
+<script src="glass.js?v=e56568"></script>
+<script src="chapters.js?v=e56568"></script>
+<script src="menu.js?v=e56568"></script>
+<script src="caret.js?v=e56568"></script>
+</body>
+</html>
