@@ -12,7 +12,7 @@
   const PILE = links.findIndex(a => a.dataset.stack !== undefined), DEEP = links.filter(a => a.dataset.stack !== undefined).length;
   const COLS = 3, ROWS = Math.ceil(links.length / COLS);
 
-  const drawFrame = (c, i, W, H, tall) => drawCard(c, links[i], pictures[i], { name: links[i].querySelector('b').textContent, about: links[i].querySelector('span').textContent, aside: links[i].querySelector('small')?.textContent, notes: [...links[i].querySelectorAll('p')].map(p => p.textContent) }, W, H, { tall, scale: W / V.iw, pad: V.line, button: 52 });
+  const drawFrame = (c, i, W, H, tall) => drawCard(c, links[i], pictures[i], { name: links[i].querySelector('b').textContent, about: links[i].querySelector('span').textContent, notes: [...links[i].querySelectorAll('p')].map(p => p.textContent) }, W, H, { tall, scale: W / V.iw, pad: V.line, button: 52 });
 
   const vs = `#version 300 es
   in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;

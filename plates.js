@@ -185,9 +185,9 @@
 
     // Pages of information, and the person it came from.
     who: p => { for (let j = 0; j < 8; j++) p.rect(0, j * 12.6, [100, 92, 100, 84, 100, 95, 88, 100][j], 7, { tone: FAINT }); p.person(50, 44, 74, { tone: BOLD, lean: -1 }); },
-    apart: p => [0, 1, 2, 3].forEach(i => p.person(50 + i * 106, 36, 100, i === 3 ? { tone: BOLD, lean: -1 } : {})),
+    apart: p => [0, 1, 2, 3].forEach(i => p.person(40 + i * 84, 36, 79, i === 3 ? { tone: BOLD, lean: -1 } : {})),
     // Two amounts as bars, on one scale.
-    share: p => { p.rect(70, 4, 143, 40, { exact: true }); p.rect(70, 56, 260, 40, { exact: true, tone: BOLD, lean: -1 }); },
+    share: p => { p.rect(58, 4, 121, 40, { exact: true }); p.rect(58, 56, 220, 40, { exact: true, tone: BOLD, lean: -1 }); },
     beneath: p => { p.rect(0, 0, 100, 26, { lean: 0 }); p.rect(0, 33, 100, 67, { tone: BOLD, lean: (x, y) => (noise(x, y) * 2 - 1) * 2 }); },
     answer: p => { p.rect(0, 6, 52, 28, {}); p.poly([[8, 34], [22, 34], [8, 44]], { gap: 0 }); p.rect(20, 50, 80, 36, { tone: BOLD, lean: -1 }); p.poly([[78, 86], [92, 86], [92, 98]], { tone: BOLD, lean: -1, gap: 0 }); },
     tablet: p => { p.frame(12, 2, 76, 96, {}, 5); p.rect(23, 13, 54, 26, M); p.cut((x, y) => inside([[28, 37], [42, 21], [50, 30], [57, 24], [72, 37]])(x, y)); [45, 54, 63].forEach((y, i) => p.rect(23, y, [54, 46, 54][i], 4, { tone: FAINT })); p.rect(23, 73, 24, 10, {}).rect(53, 73, 24, 10, {}); },

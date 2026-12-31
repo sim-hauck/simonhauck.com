@@ -145,7 +145,7 @@
     // spare is how much of the foot of the card may be hidden: its ground goes on
     // down there, but nothing that matters does.
     const spare = more * scale;
-    const { ground, text = '#101114', fit, focus = '.5' } = el.dataset, { name, about, aside, notes = [] } = words;
+    const { ground, text = '#101114', fit, focus = '.5' } = el.dataset, { name, about, notes = [] } = words, me = 'detail' in el.dataset;
     const pad = Math.round(edge * scale), iw = W - pad * 2, u = W / (tall ? 330 : 860) * shrink, px = Math.max(1, Math.round((tall ? 2 : +(el.dataset.dot || 3)) * u)), snap = v => Math.round(v / px) * px;
     c.fillStyle = ground; c.fillRect(0, 0, W, H);
     // Words and picture never share space, and the line under a name always
@@ -156,14 +156,11 @@
     c.fillStyle = text; c.textBaseline = 'alphabetic';
     // The top of a case study reads in three steps: a large name, the sentence
     // under it, then what it was and when, small and light, as one quiet group.
-    const lead = notes.length && !aside;
-    let big = (lead ? tall ? 60 : 88 : tall ? 49 : 68) * u, small = (lead ? tall ? 21 : 25 : tall ? 20 : 24) * u, lh = small * 1.2;
+    const lead = notes.length > 0;
+    const big = (lead ? tall ? 60 : 88 : tall ? 49 : 68) * u, small = (lead ? tall ? 21 : 25 : tall ? 20 : 24) * u, lh = small * 1.2;
     type(c, big); // A long name shrinks to stay clear of the picture.
-    const wide = c.measureText(name).width, clear = tall ? iw : half - pad - Math.max(pad, W * .07); const two = lead && !tall && wide > clear && name.includes(' '); if (wide > clear && !aside && !two) type(c, big * clear / wide);
-    // Pronouns sit small at the end of the name. The name keeps to one line, as
-    // large as the two of them can be.
-    const tail = (tall ? 13 : 14) * u, names = two ? name.split(' ') : [name];
-    if (aside) { type(c, tail); c.letterSpacing = '0px'; const room = clear - c.measureText(aside).width - 9 * u; big = Math.min(big, big * room / wide); type(c, big); }
+    const wide = c.measureText(name).width, clear = tall ? iw : half - pad - Math.max(pad, W * .07); const two = lead && !me && !tall && wide > clear && name.includes(' '); if (wide > clear && !two) type(c, big * clear / wide);
+    const names = two ? name.split(' ') : [name];
     // Set the words from a top edge down. Returns where they end, and where the
     // last line's ink sits, so the wide card can centre them on its picture.
     const font = c.font, spacing = c.letterSpacing;
@@ -171,7 +168,6 @@
     c.font = font; c.letterSpacing = spacing;
     let y = top + c.measureText('H').actualBoundingBoxAscent;
     names.forEach((s, k) => { if (k) y += big * .94; put(s, pad, y); });
-    if (aside) { const end = pad + c.measureText(names.at(-1)).width + 9 * u; type(c, tail); c.letterSpacing = '0px'; put(aside, end, y); }
     type(c, small); const rows = wrap(c, about, clear);
     if (tall) { y += (lead ? 40 : 36) * u; rows.forEach((s, k) => put(s, pad, y + k * lh)); y += (rows.length - 1) * lh + 30 * u; }
     else if (notes.length) { y += (lead ? 52 : 46) * u; rows.forEach((s, k) => put(s, pad, y + k * lh)); y += (rows.length - 1) * lh + 14 * u; }
@@ -181,13 +177,6 @@
       y += (tall ? -8 : 20) * u;
       for (const note of notes) { for (const s of wrap(c, note, clear * (tall ? 1 : .92))) { y += size * 1.42; put(s, pad, y); } y += size * .4; }
       c.globalAlpha = 1; y += 26 * u;
-    } else if (notes.length) {
-      // Set a touch smaller when that saves a line, which leaves the picture more room.
-      const full = (tall ? 16.5 : 19) * u, note = s => { type(c, s); c.letterSpacing = -.01 * s + 'px'; return notes.reduce((n, t) => n + wrap(c, t, clear).length, 0); };
-      const sizes = [1, .97, .94, .91].map(k => full * k), counts = sizes.map(note), size = sizes[counts.indexOf(Math.min(...counts))]; note(size);
-      if (tall) y -= 22 * u;
-      for (const note of notes) { y += size * .7; for (const s of wrap(c, note, clear)) { y += size * 1.32; put(s, pad, y); } }
-      y += 26 * u;
     }
     return y;
     };
@@ -195,7 +184,7 @@
     // The introduction has the most to say. On a short card its words get a little
     // smaller together, and on a very short one the last paragraphs go.
     const again = (words, shrink) => drawCard(c, el, img, words, W, H, { tall, scale, pad: edge, button: room, shrink, spare: more });
-    if (aside) {
+    if (me) {
       const fewer = () => again({ ...words, notes: notes.slice(0, -1) }, 1);
       let last = 0; const end = set(top, (s, x, y) => last = Math.max(last, y));
       if (tall) { if (H - end < H * .46 && shrink > .92) return again(words, shrink - .02); if (H - end < H * .41 && notes.length > 1) return fewer(); }

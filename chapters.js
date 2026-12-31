@@ -48,6 +48,17 @@
     shell.inert = true; return shell;
   }
 
+  // On a phone the page is narrower than the glass until the lens has landed, so each
+  // card's colour is carried on past its sides for as long as that takes.
+  const spill = () => {
+    document.querySelectorAll('.body > section > *').forEach(e => { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') { e.style.setProperty('--spill', c); e.classList.add('spill'); } });
+    const hero = document.querySelector('.hero'), c = hero.querySelector('canvas'); if (!c.width) return;
+    const small = document.createElement('canvas'), H = small.height = 200; small.width = 1; const k = small.getContext('2d'); k.drawImage(c, 0, 0, Math.max(4, c.width * .02), c.height, 0, 0, 1, H);
+    const d = k.getImageData(0, 0, 1, H).data, at = y => `rgb(${d[y * 4]} ${d[y * 4 + 1]} ${d[y * 4 + 2]})`, far = y => Math.abs(d[y * 4] - d[40]) + Math.abs(d[y * 4 + 1] - d[41]) + Math.abs(d[y * 4 + 2] - d[42]);
+    let cut = H; for (let y = 20; y < H; y++) if (far(y) > 90) { cut = y; break; }
+    const foot = cut < H ? at(Math.min(H - 1, cut + 20)) : at(10), p = cut / H * 100 + '%'; head.style.setProperty('--spill', `linear-gradient(${at(10)} ${p}, ${foot} ${p})`); head.classList.add('spill');
+  };
+
   function build() {
     const glass = document.querySelector('.bevel').getBoundingClientRect(), vw = root.clientWidth, vh = innerHeight, tall = vw < 900, bar = document.querySelector('.top');
     const top = bar.offsetHeight + (tall ? 12 : 20), peek = tall ? 0 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
@@ -58,6 +69,7 @@
       const o = c.shell.getBoundingClientRect(), a = [...c.shell.querySelectorAll(CARD)].map(e => e.getBoundingClientRect());
       c.up = a[0].top - o.top; c.H = Math.max(...a.map(r => r.bottom)) - a[0].top; c.stops = a.map(r => r.top - a[0].top);
     });
+    if (tall) spill();
     // Columns side by side, as few to a row as will fit on one screen.
     const x0 = bar.querySelector(':scope > a').getBoundingClientRect().left, wide = vw - x0 * 2; let best;
     for (let n = Math.min(3, chapters.length); n <= chapters.length; n++) {

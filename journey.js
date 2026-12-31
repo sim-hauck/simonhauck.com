@@ -28,9 +28,11 @@
   // of the line. A long one keeps going until its end is in view. Then it holds, and the
   // same empty stretch follows before the next. The stretch is padding: Safari drops a
   // margin at the end of a list, and the words used to run into each other there.
-  const HOLD = .3, GAP = .62, TIP = .3;
+  // A computer is wide and short, so the next role is already in sight below.
+  const TIP = .3; let HOLD = .3, GAP = .62;
   function measure() {
     const pane = document.querySelector('.bevel'), glass = { top: parseFloat(getComputedStyle(pane).top), height: pane.offsetHeight }, foot = glass.top + glass.height; lens = glass.height; focus = glass.top + lens * TIP;
+    [HOLD, GAP] = innerWidth < 900 ? [.3, .62] : [.2, .3];
     for (const s of steps) s.el.style.height = s.el.style.paddingBottom = '';
     for (const s of steps) { const t = s.stay.querySelector('.where, h2'); s.h = s.stay.offsetHeight; s.mark = t.offsetTop + parseFloat(getComputedStyle(t).lineHeight) / 2; }
     steps.forEach((s, i) => {

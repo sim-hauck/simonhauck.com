@@ -2566,3 +2566,65 @@ html::-webkit-scrollbar { display: none; }
 .plate > .tail { grid-column: 1 / -1 !important; margin: 0 !important; font: 400 17px/24px var(--face); }
 .plate > .tail b { margin-right: 6px; font-weight: 700; }
 @media screen and (min-width: 900px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .plate > .tail { margin: calc(24px - var(--group)) 0 0 !important; font-size: 16px; } }
+
+/* The resume on a computer: larger words, in the same three steps as the cards. */
+@media screen and (min-width: 900px) {
+  .resume.resume.resume .journey .stay { align-items: start; column-gap: 96px; }
+  .resume.resume.resume .journey .stay > :is(.where, h2):not(#x):not(#y) { align-self: start; font-size: clamp(40px, min(4.4vw, 8.4svh), 76px) !important; line-height: 1 !important; margin-top: -.08em !important; }
+  .resume.resume.resume .journey .roles .stay > h3:not(#x):not(#y) { font: 500 clamp(24px, 2.1vw, 36px)/1.15 var(--face); letter-spacing: -.025em; margin: 0; }
+  .resume.resume.resume .journey .roles .stay > time:not(#x):not(#y) { font-size: clamp(17px, 1.25vw, 22px); line-height: 1.4; margin-top: 6px; }
+  .resume.resume.resume .journey .stay > p:not(#x):not(#y) { font-size: clamp(18px, 1.35vw, 24px); line-height: 1.5; max-width: 30em; margin-top: 18px !important; text-wrap: wrap; }
+  .resume.resume.resume .journey .stay > h2 + p:not(#x):not(#y) { font-size: clamp(22px, 1.75vw, 30px); line-height: 1.35; margin-top: 0 !important; }
+  .resume.resume.resume .journey .stay > .cols.cols h3:not(#x):not(#y) { font-size: clamp(20px, 1.5vw, 26px); line-height: 1.2; letter-spacing: -.02em; }
+  .resume.resume.resume .journey .stay > .cols.cols :is(li, p):not(#x):not(#y), .resume.resume.resume .journey .stay > ul li:not(#x):not(#y) { font-size: clamp(16px, 1.2vw, 21px); line-height: 1.45; }
+}
+
+/* A quote on the same colour as the words before it needs less room above. */
+@media screen and (min-width: 900px) { .case.case.case.case:not(.resume) .body > section > .said:is(.same, .near):not(.intro):not(#x):not(#y) { min-height: calc(var(--lens) * .74) !important; } }
+/* A caption, then a note about the picture. */
+@media screen { .case.case.case .body .say > p:has(> .fig) + .sub:not(#x):not(#y) { margin-top: 12px !important; } }
+
+/* While the lens lands on a phone, colour runs on past the sides of each card (chapters.js). */
+@media screen and (max-width: 899px) {
+  .away > main .spill { box-shadow: calc(100vw - 16px) 0 var(--spill), calc(16px - 100vw) 0 var(--spill), calc(200vw - 32px) 0 var(--spill), calc(32px - 200vw) 0 var(--spill), calc(300vw - 48px) 0 var(--spill), calc(400vw - 64px) 0 var(--spill), calc(500vw - 80px) 0 var(--spill) !important; }
+  .away > header.spill .hero { overflow: visible; border-radius: 0; }
+  .away > header.spill .hero::before { content: ""; position: absolute; z-index: -1; inset: 0 -200vw; background: var(--spill); }
+}
+.say p > a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
+
+/* The Spotify setting: its caption comes last, under the presets. */
+.case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .say { order: 4; }
+@media screen and (max-width: 899px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .say { grid-area: auto / 1 / auto / -1 !important; margin: 14px 0 0 !important; } .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .set { grid-area: auto / 1 / auto / -1 !important; } .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .rings { grid-area: auto / 1 / auto / -1 !important; margin-bottom: 14px !important; } }
+@media screen and (min-width: 900px) {
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial { row-gap: 28px !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .rings { grid-area: 1 / 1 / 3 / 6 !important; align-self: center !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .set { grid-area: 1 / 7 / 2 / -1 !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .dial > .say { grid-area: 2 / 7 / 3 / -1 !important; margin: 0 !important; }
+}
+@media screen and (min-width: 900px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .frame.launch > .say { margin-top: calc(18px - var(--group)) !important; } }
+
+/* A statement with a pair of figures under it, on the same columns as words and figure elsewhere. */
+@media screen {
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .plate.pair { display: grid !important; grid-template: auto auto / minmax(0, 1fr) !important; align-content: space-between !important; row-gap: 56px !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .plate.pair > .say { grid-area: 1 / 1 !important; margin: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .plate.pair > .say > p { font-size: var(--word) !important; line-height: 1.1 !important; margin: 0 !important; max-width: 17em !important; text-wrap: balance; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs { grid-area: 2 / 1 !important; display: grid !important; grid-template: none / minmax(0, 1fr) !important; gap: 52px !important; margin: 0 !important; padding: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs > li { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; grid-column: auto !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs .art { width: 100% !important; max-width: none !important; margin: 0 !important; left: 0 !important; aspect-ratio: 3.4 !important; height: auto !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs p { margin: 18px 0 0 !important; font-size: var(--t-read) !important; line-height: var(--l) !important; max-width: none !important; opacity: 1 !important; }
+  .pairs .tag.n { font-size: 28px; }
+}
+@media screen and (min-width: 900px) {
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .plate.pair { row-gap: 72px !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .plate.pair > .say > p { font-size: clamp(40px, 3.6vw, 66px) !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs { grid-template-columns: var(--twelve) !important; column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs > li { grid-column: 1 / 7 !important; } .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs > li + li { grid-column: 7 / -1 !important; }
+}
+@media screen and (min-width: 900px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.pairs { column-gap: var(--gut) !important; } }
+/* On a phone the three Spotify screens stand side by side, all in view. */
+@media screen and (max-width: 899px) {
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .phones .shots.three { display: grid !important; grid-template: none / repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; overflow: visible; width: 100% !important; margin: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .phones .three > figure { width: auto !important; min-width: 0; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body .phones .three img { width: 100% !important; height: auto; }
+}
+.case .slidebar.slidebar { display: none; }
