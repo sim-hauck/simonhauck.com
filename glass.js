@@ -37,16 +37,16 @@
   const light = () => { lip.style.transform = glow.style.transform = `rotate(${turn - 48 + glint * 18}deg)`; sheen.style.transform = `translateX(${turn * .12}%)`;
     const on = Math.abs(glint); lip.parentNode.style.opacity = .6 + .2 * on; glow.parentNode.style.opacity = .04 + .05 * on; sheen.parentNode.style.opacity = .4; };
   window.sway = to => { goal = to; if (turn === null) { turn = to; light(); } else if (!gliding) { gliding = true; then = performance.now(); requestAnimationFrame(glide); } };
-  // An iPhone shows the page behind its address bar, where nothing fixed is drawn, so
-  // nothing can cover it there. The page itself is cut off a little below the glass.
+  // An iPhone shows the page behind its clock and its address bar, where nothing fixed is
+  // drawn, so nothing can cover it there. The page itself is cut to the height of the
+  // glass, top and bottom, wherever the glass is.
   if (CSS.supports('-webkit-touch-callout', 'none')) {
     const sill = document.createElement('div'); sill.className = 'sill'; document.body.append(sill);
-    const cut = [...document.querySelectorAll('body > header, body > main, body > footer')];
+    const cut = [...document.querySelectorAll('body > header, body > main > :not(nav), body > footer')];
     window.trim = () => {
-      if (document.body.classList.contains('away')) return;
-      const foot = Math.min(pane.getBoundingClientRect().bottom + 2, innerHeight), all = [...cut, ...document.querySelectorAll('.trail > .shell')].filter(e => e.offsetHeight);
-      const inset = all.map(e => { const r = e.getBoundingClientRect(); return Math.max(0, (r.bottom - foot) * e.offsetHeight / r.height); });
-      all.forEach((e, i) => { e.style.clipPath = inset[i] ? `inset(-200px -200px ${Math.min(inset[i], e.offsetHeight + 200).toFixed(1)}px)` : ''; });
+      const g = pane.getBoundingClientRect(), head = g.top - 1, foot = Math.min(g.bottom + 2, innerHeight), all = [...cut, ...document.querySelectorAll('.trail > .shell')].filter(e => e.offsetHeight);
+      const inset = all.map(e => { const r = e.getBoundingClientRect(), k = e.offsetHeight / r.height; return [Math.max(-200, (head - r.top) * k), Math.max(-200, (r.bottom - foot) * k)]; });
+      all.forEach((e, i) => { const [t, b] = inset[i]; e.style.clipPath = t > -200 || b > -200 ? `inset(${t.toFixed(1)}px -200px ${b.toFixed(1)}px)` : ''; });
     };
     addEventListener('scroll', trim, { passive: true }); addEventListener('resize', trim); addEventListener('load', trim); addEventListener('beforeprint', () => cut.forEach(e => { e.style.clipPath = ''; })); trim();
   }

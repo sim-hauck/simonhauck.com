@@ -157,12 +157,13 @@
     // The top of a case study reads in three steps: a large name, the sentence
     // under it, then what it was and when, small and light, as one quiet group.
     const lead = notes.length && !aside;
-    const big = (lead ? tall ? 60 : 88 : tall ? 49 : 68) * u, small = (lead ? tall ? 21 : 25 : tall ? 20 : 24) * u, lh = small * 1.2;
+    let big = (lead ? tall ? 60 : 88 : tall ? 49 : 68) * u, small = (lead ? tall ? 21 : 25 : tall ? 20 : 24) * u, lh = small * 1.2;
     type(c, big); // A long name shrinks to stay clear of the picture.
     const wide = c.measureText(name).width, clear = tall ? iw : half - pad - Math.max(pad, W * .07); const two = lead && !tall && wide > clear && name.includes(' '); if (wide > clear && !aside && !two) type(c, big * clear / wide);
-    // Pronouns sit small at the end of the name, which runs over two lines so
-    // they fit beside it without shrinking it.
-    const tail = (tall ? 14 : 15) * u, names = aside || two ? name.split(' ') : [name]; if (aside) type(c, big);
+    // Pronouns sit small at the end of the name. The name keeps to one line, as
+    // large as the two of them can be.
+    const tail = (tall ? 13 : 14) * u, names = two ? name.split(' ') : [name];
+    if (aside) { type(c, tail); c.letterSpacing = '0px'; const room = clear - c.measureText(aside).width - 9 * u; big = Math.min(big, big * room / wide); type(c, big); }
     // Set the words from a top edge down. Returns where they end, and where the
     // last line's ink sits, so the wide card can centre them on its picture.
     const font = c.font, spacing = c.letterSpacing;

@@ -45,7 +45,7 @@
       if (home) light = false; // it lies over the dark side
       for (const l of home ? crossing(seed, tall) : streaks(seed)) { const g = k.createLinearGradient(0, l.from * H, 0, l.to * H), on = `rgb(${light ? '70 48 24' : '255 255 255'} / ${l.a * thin})`, off = on.replace(/[\d.]+\)$/, '0)'); if (l.from) g.addColorStop(0, off); g.addColorStop(l.from ? .15 : 0, on); g.addColorStop(l.to < 1 ? .8 : 1, on); if (l.to < 1) g.addColorStop(1, off); k.fillStyle = g; k.fillRect(Math.round(l.x * W), l.from * H, wide, (l.to - l.from) * H); }
       const next = dice('hair' + seed + visit);
-      if (next() < .62 && seed !== 'Simon Hauck') { // never by the name
+      if (next() < .62 && seed !== 'simon hauck') { // never by the name
         // It can land anywhere, words and picture alike.
         const x = .06 + next() * .88, y = .06 + next() * .88, long = (tall ? 34 + next() * 26 : 46 + next() * 44) * u, w = .8 * u, a = (.34 + next() * .14) * Math.min(1, w);
         k.lineWidth = Math.max(1, w); k.lineCap = k.lineJoin = 'round'; k.beginPath(); for (const [p, q] of curl(next)) k.lineTo(x * W + p * long, y * H + q * long);
