@@ -43,7 +43,8 @@
     const sill = document.createElement('div'); sill.className = 'sill'; document.body.append(sill);
     const cut = [...document.querySelectorAll('body > header, body > main, body > footer')];
     window.trim = () => {
-      const foot = Math.min(pane.getBoundingClientRect().bottom + 6, innerHeight), all = [...cut, ...document.querySelectorAll('.trail > .shell')].filter(e => e.offsetHeight);
+      if (document.body.classList.contains('away')) return;
+      const foot = Math.min(pane.getBoundingClientRect().bottom + 2, innerHeight), all = [...cut, ...document.querySelectorAll('.trail > .shell')].filter(e => e.offsetHeight);
       const inset = all.map(e => { const r = e.getBoundingClientRect(); return Math.max(0, (r.bottom - foot) * e.offsetHeight / r.height); });
       all.forEach((e, i) => { e.style.clipPath = inset[i] ? `inset(-200px -200px ${Math.min(inset[i], e.offsetHeight + 200).toFixed(1)}px)` : ''; });
     };
@@ -168,3 +169,9 @@
   }
   let timer; new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(grind, size ? 120 : 0); }).observe(pane);
 })();
+// Loading a page is work, and the lens can't glide while it's going on. This waits for
+// a few even frames in a row, so it comes down in one movement, but never for long.
+window.calm = (least, most = 1600) => new Promise(done => {
+  const from = performance.now(); let last = from, even = 0;
+  requestAnimationFrame(function look(t) { even = t - last < 24 ? even + 1 : 0; last = t; const gone = t - from; if (gone > most || gone >= least && even > 5) done(); else requestAnimationFrame(look); });
+});

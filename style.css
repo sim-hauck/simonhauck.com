@@ -2219,7 +2219,7 @@ html::-webkit-scrollbar { display: none; }
 
 /* From page to page. What the lens was over goes dark and slides a little the way it
    came; the next page does the same in reverse, and the lens settles on it (glide.js).
-   In between, only the bar and the lens, waiting at the foot of the screen, are there. */
+   In between there's only the bar. */
 @media screen {
   .leaving body { pointer-events: none; }
   :is(.leaving, .came), :is(.leaving, .came) body { overflow-x: clip; }
@@ -2228,19 +2228,16 @@ html::-webkit-scrollbar { display: none; }
   .came.lit :is(.sheet, body.case > :is(header, main, footer)) { opacity: 1 !important; translate: 0 0 !important; }
   .leaving :is(.sheet, body.case > :is(header, main, footer)) { transition: opacity .44s ease-in-out, translate .56s ease-in-out !important; }
   .came.lit :is(.sheet, body.case > :is(header, main, footer)) { transition: opacity .5s ease-out, translate .7s cubic-bezier(.2, .7, .2, 1) !important; }
-  .came body.board:not(.glass)::after, .came.wait body::after { content: ""; position: fixed; z-index: 4; pointer-events: none; left: 10px; right: 10px; top: calc(100svh - 34px); height: 200px; border-radius: 48px; border: 1px solid rgb(200 210 255 / .26); opacity: 1; }
 }
-@media screen and (min-width: 900px) { .came body.board:not(.glass)::after, .came.wait body::after { left: max(5.6vw, (100vw - 1560px) / 2); right: max(5.6vw, (100vw - 1560px) / 2); top: calc(100svh - 46px); border-radius: clamp(80px, 12.5svh, 116px); } }
 
 .around.alone .mini:not(:first-child) { visibility: hidden; }
 
-/* The resume on a phone: where, large, once; then the job, when, and what I did, each
+/* The resume on a phone: where, large; then the job, when, and what I did, each
    a clear step down from the last. */
 @media screen and (max-width: 899px) {
   .resume.resume.resume .journey { --rail: 11px; }
   .resume.resume.resume .journey .stay { padding-left: 38px; }
   .resume.resume.resume .journey .stay > :is(.where, h2):not(#x) { font: 500 clamp(34px, 9.6vw, 48px)/1.04 var(--face) !important; letter-spacing: -.035em !important; margin: 0 0 20px !important; }
-  .resume.resume.resume .journey .roles > li:not(:first-child) .where { display: none; }
   .resume.resume.resume .journey .roles .stay > h3:not(#x) { font: 500 clamp(22px, 6vw, 28px)/1.18 var(--face); letter-spacing: -.025em; margin: 0; text-wrap: balance; }
   .resume.resume.resume .journey .roles .stay > time:not(#x) { display: block; margin: 5px 0 0; font-size: 17px; line-height: 1.35; color: var(--ground); text-align: left; }
   .resume.resume.resume .journey .stay > p:not(#x) { margin-top: 12px !important; font-size: 17px; line-height: 1.45; color: #cfcfd3; max-width: 34em; text-wrap: pretty; }
@@ -2248,3 +2245,54 @@ html::-webkit-scrollbar { display: none; }
   .resume.resume.resume .journey .stay > .cols.cols h3:not(#x) { font-size: 19px; line-height: 1.25; color: #fff; }
   .resume.resume.resume .journey .stay > .cols.cols :is(li, p):not(#x), .resume.resume.resume .journey .stay > ul li { font-size: 16px; line-height: 1.4; color: #cfcfd3; }
 }
+
+/* As much glass as a phone has room for: close to the sides and the foot of the
+   screen, under a shorter bar. It grows when the browser's own bar slides away. */
+@media screen and (max-width: 899px) {
+  :root { --top: 48px; }
+  .case.case, .gallery.gallery { --side: 6px; --over: calc(var(--top) + 2px); }
+  .case.case.case:not(.shell), .home.home, .gallery.gallery.gallery:not(.shell) { --under: 4px; }
+  .film.film, .bevel.bevel, .shine.shine, .dusk.dusk, .tint.tint, .wash.wash { height: calc(100dvh - var(--over) - var(--under)); }
+}
+
+/* One row at the top. With the lens up it's the site's name; once the lens is down, the
+   name gives way to where you are, with the notches, the zoom and the menu beside it. */
+.menu nav a.back { --c: #1f9fdb; }
+@media screen and (min-width: 900px) { .menu nav a.back { display: none; } }
+@media screen and (max-width: 899px) {
+  .top.top > a { transition: opacity .25s .34s, visibility 0s .34s; }
+  .top.top.deep > a { opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
+  .pager.pager.pager { top: calc((var(--top) - 44px) / 2); right: calc(var(--edge) + 34px); }
+  :is(.case, .glass) .legend.legend.legend.legend { top: calc((var(--top) - 44px) / 2); left: var(--edge); right: calc(var(--edge) + 82px); height: 44px; font-size: 18px; }
+  .legend.legend .now.now { width: 100%; gap: 14px; }
+  .legend.legend .now > span:first-child { flex: 1 1 0; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .legend.legend .ticks.ticks { display: flex; flex: 0 0 42%; gap: 3px; }
+  .legend.legend .ticks.ticks i { flex: 1; width: auto; height: 11px; background: repeating-linear-gradient(120deg, currentColor 0 1.4px, transparent 1.4px 3.8px); }
+  .legend.legend .ticks.ticks i.on { background: currentColor; }
+  :is(.case, .glass) .legend.legend.legend.open ul { left: 0; right: -82px; top: 48px; }
+}
+
+.legend.legend .now > span:first-child { line-height: 1.4; }
+@media screen and (max-width: 899px) { html.chapters, body.case { overscroll-behavior-y: none; } .home.glass .stop, .home.glass .empty { touch-action: pan-y pinch-zoom; } }
+
+/* Skills and values on a phone: one column. Each group has a name you can find at a
+   glance, and every skill a line of its own. */
+@media screen and (max-width: 599px) {
+  .resume.resume.resume .journey .stay > .cols.cols:not(#x) { display: block; }
+  .resume.resume.resume .journey .stay > .cols.cols > div + div { margin-top: 30px; }
+  .resume.resume.resume .journey .stay > .cols.cols h3:not(#x) { font-size: 22px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 8px; }
+  .resume.resume.resume .journey .stay > .cols.cols :is(li, p):not(#x), .resume.resume.resume .journey .stay > ul li:not(#x) { font-size: 17px; line-height: 1.45; margin: 0 !important; text-wrap: pretty; }
+  .resume.resume.resume .journey .stay > .cols.cols li + li:not(#x) { margin-top: 5px !important; }
+  .resume.resume.resume .journey .stay > ul li + li:not(#x) { margin-top: 10px !important; }
+}
+
+/* The card at the end is always exactly as tall as the glass, address bar or not. */
+@media screen and (max-width: 899px) { .case.case.case.case:not(.shell):not(.resume) .next.next:not(#x) { height: calc(100dvh - var(--over) - var(--under)); } }
+@media screen and (max-width: 899px) { .next.next i { bottom: calc(var(--in-card) + 14px); } }
+
+/* Ready to move before it moves. */
+@media screen { .away.case > :is(header, main, footer) { will-change: transform; } }
+
+/* The page slides far to the side as the lens crosses to another chapter. That must never
+   make it wider, or a phone zooms out and lays everything out again on the way. */
+@media screen { html.chapters.chapters, html.chapters.chapters body { overflow-x: clip; } body.case { overflow-x: clip; } }

@@ -164,8 +164,8 @@
   function measure() {
     const vw = document.documentElement.clientWidth, vh = shots.find(s => s.offsetHeight).offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), snug = vw < 900;
     // The same piece of glass as on every other page: see lens.js.
-    const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 12 : 40, w = vw - side * 2, h = vh - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
-    V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, bar: (top - foot) / 2, peek: snug ? 34 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
+    const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 40, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
+    V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, deep: view, bar: top + h / 2 - vh / 2, peek: snug ? 0 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
     const line = V.line = snug ? Math.min(56, Math.max(18, vw * .047)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
     // The cards, as on the landing page: each the shape of the lens, two across.
     const cols = 2, gap = tall ? 7 : 8, low = 8, rows = Math.ceil(covers.length / cols), room = vh - top - V.peek - (snug ? 40 : 48), cw = Math.floor(Math.min((w - line * 2) * (tall ? .86 : snug ? .8 : .62) / cols - gap, (room - low * (rows - 1)) / rows * w / h) * dpr) / dpr, ch = Math.round(cw * h / w * dpr) / dpr;
@@ -251,7 +251,7 @@
   function draw(s, flight) {
     const { vw, vh, dpr, w, h } = V, up = V.up = flight ? flight.up : clamp(s / V.lead), rise = clamp(up / .62), into = ease(clamp((up - .56) / .44)), cy = V.cy = vh / 2 + V.bar, go = ease(rise), pos = flight ? flight.pos : place(s);
     const a = stops[flight ? flight.from : Math.floor(pos)], b = stops[flight ? flight.to : Math.min(stops.length - 1, Math.ceil(pos))], part = flight ? flight.part : pos % 1, other = a.pic !== b.pic;
-    const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, slide = going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1), ly = V.ly = cy + (vh - V.peek + h / 2 - cy) * (1 - rise) ** 2 / zoom;
+    const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, slide = going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1), ly = V.ly = cy + (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / zoom;
     V.up = up; V.pos = pos;
     const now = stops[flight ? flight.to : Math.round(pos)], shownBar = clamp(up * 5 - 3.4), bar = bars[open];
     bar.nav.style.opacity = shownBar; bar.nav.style.visibility = shownBar ? 'visible' : 'hidden'; bar.mark(now.pic);
@@ -324,6 +324,11 @@
   const wake = () => { if (V && !ticking) { ticking = true; last = performance.now(); requestAnimationFrame(tick); } };
   // One push of the wheel, trackpad or keys is one stop, as on the landing page.
   function step(way) { if (V.up < .5) return way > 0 ? fly(kept) : undefined; const at = Math.round(V.pos), to = clamp(at + way, -1, stops.length - 1); if (to !== at) fly(to); }
+  // On a phone a swipe to either side does the same as one up or down. Up and down
+  // is the page's own scroll. Swipes from the very edge belong to the browser.
+  let from = null;
+  addEventListener('touchstart', e => { const t = e.touches[0]; from = e.touches.length > 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || e.target.closest('.top, .legend, .pager, .rail') ? null : [t.clientX, t.clientY]; }, { passive: true });
+  addEventListener('touchend', e => { if (!from || flying || !V) return; const t = e.changedTouches[0], x = from[0] - t.clientX, y = from[1] - t.clientY; from = null; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y) * 1.4) step(Math.sign(x)); }, { passive: true });
   let sum = 0, armed = true, heard = 0, low = 0, before = 0;
   function push(e) {
     if (e.ctrlKey || document.querySelector('.menu[open]')) return;
@@ -359,7 +364,10 @@
     main.addEventListener('click', e => { if (flying) return; const i = under(e); if (i === -1) fly(-1); else if (i !== null) hold(pics[i]); });
     main.addEventListener('pointermove', e => { main.style.cursor = under(e) === -1 ? 'zoom-out' : 'default'; });
     let w = innerWidth, h = innerHeight, timer;
-    addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { const pic = here(); shown = null; measure(); scrollTo({ top: pic === null ? 0 : stops.find(s => s.pic === pic).el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); }, 120); });
-    for (const p of names.map((_, k) => pics.find(p => p.of === k)).concat(pics)) await load(p); // the first of each, then the rest
+    // When the address bar slides away the glass grows into the room it leaves, once
+    // the page has come to rest.
+    const grow = () => { clearTimeout(timer); timer = setTimeout(() => { if (!V.snug || innerHeight === V.deep) return; if (flying || ticking) return grow(); measure(); }, 180); };
+    addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { const pic = here(); shown = null; measure(); scrollTo({ top: pic === null ? 0 : stops.find(s => s.pic === pic).el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); }, 120); });
+    for (const p of names.map((_, k) => pics.find(p => p.of === k)).concat(pics)) { while (flying || ticking) await new Promise(r => setTimeout(r, 120)); await load(p); } // the first of each, then the rest
   });
 })();

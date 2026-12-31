@@ -29,7 +29,7 @@
   }
   function build() {
     const glass = document.querySelector('.bevel').getBoundingClientRect(), vw = root.clientWidth, vh = innerHeight, tall = vw < 900;
-    const bar = document.querySelector('.top').offsetHeight, top = bar + (tall ? innerHeight >= 500 ? 48 : 12 : 20), peek = tall ? 34 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
+    const bar = document.querySelector('.top').offsetHeight, top = bar + (tall ? 12 : 20), peek = tall ? 0 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
     const box = parseFloat(getComputedStyle(document.querySelector('.bevel')).borderTopLeftRadius);
     V = { vw, vh, w: glass.width, h: glass.height, x: glass.left, y: V ? V.y : glass.top, r: box, peek, cx: vw / 2 };
     V.cy = V.y + V.h / 2;
@@ -91,7 +91,7 @@
   const pieces = [...document.querySelectorAll('.film, .bevel, .tint, .dusk, .wash, .shine')], lower = dy => pieces.forEach(e => { e.style.transform = dy ? `translateY(${dy}px)` : ''; });
   function draw(at) {
     light();
-    const dy = (V.vh - V.peek - V.y) * (1 - rise) ** 2, up = rise === 1;
+    const dy = (V.vh + 14 - V.y) * (1 - rise) ** 2, up = rise === 1;
     lower(dy); around.style.clipPath = hole(dy); body.classList.toggle('away', !up);
     sheet.style.opacity = 1 - clamp(rise * 1.5 - .5);
     if (up) return settle();
@@ -129,7 +129,9 @@
   addEventListener('focusin', e => { if (rise < 1 && !flying && page.some(p => p.contains(e.target))) { rise = 1; together(); draw(); } });
   addEventListener('scroll', () => { if (!flying) light(); }, { passive: true });
   let w = innerWidth, h = innerHeight, timer;
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; around.classList.remove('alone'); lower(0); settle(); build(); draw(); }, 200); });
+  // The glass follows the address bar as it slides away; the page stays as it is.
+  const fit = () => { if (!V) return; V.vh = innerHeight; V.h = document.querySelector('.bevel').offsetHeight; V.cy = V.y + V.h / 2; if (!flying) draw(middle()); };
+  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return fit(); clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; around.classList.remove('alone'); lower(0); settle(); build(); draw(); }, 200); });
 
   // The same row of stops as on the case studies.
   const nav = document.querySelector('.legend'), stops = nav && [...nav.querySelectorAll('a')].map(a => document.querySelector(a.getAttribute('href')));
@@ -148,7 +150,7 @@
     body.append(around, ...(pager ? [pager.nav] : [])); build(); body.classList.add('sheeted');
     // Arriving at the top: show the small screens, then let the lens rise.
     const fresh = scrollY < 4 && !location.hash && !still.matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
-    if (fresh) { rise = 0; alone(); draw(middle()); pager?.set(false, here, titles); root.classList.remove('wait'); setTimeout(() => { if (rise === 0) fly(true); }, root.classList.contains('came') ? 340 : 700); }
+    if (fresh) { rise = 0; alone(); draw(middle()); pager?.set(false, here, titles); root.classList.remove('wait'); window.calm(root.classList.contains('came') ? 340 : 600).then(() => { if (rise === 0 && !flying) fly(true); }); }
     else { draw(); root.classList.remove('wait'); }
   });
 })();

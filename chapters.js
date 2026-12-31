@@ -50,7 +50,7 @@
 
   function build() {
     const glass = document.querySelector('.bevel').getBoundingClientRect(), vw = root.clientWidth, vh = innerHeight, tall = vw < 900, bar = document.querySelector('.top');
-    const top = bar.offsetHeight + (tall ? innerHeight >= 500 ? 48 : 12 : 20), peek = tall ? 34 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
+    const top = bar.offsetHeight + (tall ? 12 : 20), peek = tall ? 0 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
     V = { vw, vh, tall, peek, w: glass.width, h: glass.height, x: glass.left, y: V ? V.y : glass.top, r: parseFloat(getComputedStyle(document.querySelector('.bevel')).borderTopLeftRadius), cx: vw / 2 }; V.cy = V.y + V.h / 2;
     sheet.replaceChildren(); sheet.style.cssText = ''; around.style.clipPath = '';
     chapters.forEach((c, i) => {
@@ -94,7 +94,7 @@
   // rise: 0 is every chapter, small. 1 is the lens in place. The sheet never
   // moves: the page grows out of its own small column.
   function draw() {
-    light(); const up = rise === 1, dy = (V.vh - V.peek - V.y) * (1 - rise) ** 2;
+    light(); const up = rise === 1, dy = (V.vh + 14 - V.y) * (1 - rise) ** 2;
     lower(dy); around.style.clipPath = hole(dy); body.classList.toggle('away', !up); sheet.style.opacity = 1 - clamp(rise * 1.5 - .5);
     if (up) return settle();
     // The slide keeps step with the zoom, so the words go straight to their place and
@@ -154,7 +154,9 @@
   // Leaving a chapter takes some effort, so you can rest at its end. You have to
   // arrive, stop, and then push on for a while. The page lifts a little as you do,
   // and drops back if you let go. What a trackpad coasts on with never counts.
-  const EFFORT = 520, DRAG = 150, REST = 350;
+  const EFFORT = 520, REST = 350;
+  // On a phone, going on takes a short swipe or a quick flick once you're at the end; going back takes a little more.
+  const DRAG = way => way > 0 ? 80 : 120, FLICK = 350; // a flick is under this many milliseconds
   let pull = 0, goal = 0, pulling = false, since = 0, letgo;
   function strain(to) {
     goal = clamp(to); if (pulling || still.matches) return; pulling = true;
@@ -165,9 +167,10 @@
       if (pull !== goal || goal) requestAnimationFrame(step); else pulling = false;
     });
   }
-  const rested = way => edge(way) && performance.now() - since > REST;
-  addEventListener('scroll', () => { since = performance.now(); if (!busy && goal) { sum = 0; strain(0); } }, { passive: true });
-  const edge = way => way > 0 ? scrollY >= end() - 2 : scrollY <= 1, busyMenu = () => document.querySelector('.menu[open], .legend.open');
+  const rested = (way, rest = REST) => edge(way) && performance.now() - since > rest;
+  let still0 = 0; // the bounce at either end isn't scrolling
+  addEventListener('scroll', () => { const y = Math.min(end(), Math.max(0, scrollY)); if (Math.abs(y - still0) > 1) since = performance.now(); still0 = y; if (!busy && goal) { sum = 0; strain(0); } }, { passive: true });
+  const edge = way => way > 0 ? scrollY >= end() - 4 : scrollY <= 1, busyMenu = () => document.querySelector('.menu[open], .legend.open');
   const push = way => way > 0 ? go(now + 1) : go(now - 1, { last: true });
   let sum = 0, armed = true, heard = 0, low = 0, before = 0;
   addEventListener('wheel', e => {
@@ -189,15 +192,25 @@
     clearTimeout(letgo); armed = false; low = size; sum = 0; push(way);
   }, { passive: false });
   let touch = null;
-  addEventListener('touchstart', e => { const t = e.touches[0]; touch = e.touches.length > 1 || busy || busyMenu() || e.target.closest('input, .stage, .grip, .pager, .top, .legend') ? null : { x: t.clientX, y: t.clientY, up: rested(-1) && now > 0, down: rested(1) && now < chapters.length - 1, dy: 0 }; }, { passive: true });
+  addEventListener('touchstart', e => { const t = e.touches[0]; touch = e.touches.length > 1 || busy || busyMenu() || e.target.closest('input, .stage, .grip, .pager, .top, .legend') ? null : { x: t.clientX, y: t.clientY, up: rested(-1) && now > 0, down: rested(1, 90) && now < chapters.length - 1, dy: 0, at: performance.now() }; }, { passive: true });
   addEventListener('touchmove', e => {
     if (busy) return e.cancelable && e.preventDefault();
     if (rise < 1) { if (e.cancelable) e.preventDefault(); return zoom(1); }
-    if (!touch) return; const t = e.touches[0]; touch.dy = touch.y - t.clientY; if (Math.abs(t.clientX - touch.x) > Math.abs(touch.dy)) return;
+    if (!touch) return; const t = e.touches[0]; touch.dy = touch.y - t.clientY; const dx = Math.abs(t.clientX - touch.x); if (dx > 8 && dx > Math.abs(touch.dy)) return;
     if (!(touch.dy > 0 ? touch.down : touch.up)) return strain(0);
-    if (e.cancelable) e.preventDefault(); strain(Math.abs(touch.dy) / DRAG);
+    if (e.cancelable) e.preventDefault(); strain(Math.abs(touch.dy) / DRAG(touch.dy));
   }, { passive: false });
-  addEventListener('touchend', () => { const t = touch; touch = null; if (!t || rise < 1) return; if (t.dy > DRAG && t.down && edge(1)) push(1); else if (t.dy < -DRAG && t.up && edge(-1)) push(-1); else strain(0); });
+  addEventListener('touchend', () => { const t = touch; touch = null; if (!t || rise < 1) return; if (t.down && edge(1) && (t.dy > DRAG(1) || t.dy > 36 && performance.now() - t.at < FLICK)) push(1); else if (t.dy < -DRAG(-1) && t.up && edge(-1)) push(-1); else strain(0); });
+  // On a phone the card at the very end always finishes sliding in: once it covers a good
+  // part of the lens and the finger is off, it goes the rest of the way by itself.
+  let held = false, fill, high = 0, onward = false;
+  const finish = () => {
+    clearTimeout(fill); if (!onward || held) return;
+    fill = setTimeout(() => { if (held || busy || rise < 1 || !V.tall || !next?.offsetHeight || now < chapters.length - 1) return; const left = end() - scrollY; if (left > 2 && left < next.offsetHeight * .66) scrollTo({ top: end(), behavior: still.matches ? 'instant' : 'smooth' }); }, 90);
+  };
+  addEventListener('touchstart', () => { held = true; clearTimeout(fill); }, { passive: true });
+  for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; finish(); }, { passive: true });
+  addEventListener('scroll', () => { if (scrollY !== high) onward = scrollY > high; high = scrollY; finish(); }, { passive: true });
   addEventListener('touchcancel', () => { touch = null; strain(0); });
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || busyMenu()) return;
@@ -223,7 +236,9 @@
   // Everything has to be on the page to be measured and copied.
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   let w = innerWidth, h = innerHeight, timer;
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; clearTimeout(timer); timer = setTimeout(async () => {
+  // The glass follows the address bar as it slides away; the page stays as it is.
+  const fit = () => { if (!V) return; V.vh = innerHeight; V.h = document.querySelector('.bevel').offsetHeight; V.cy = V.y + V.h / 2; if (!busy) draw(); };
+  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return fit(); clearTimeout(timer); timer = setTimeout(async () => {
     if (busy) return dispatchEvent(new Event('resize')); w = innerWidth; h = innerHeight; const part = scrollY / Math.max(1, end()); V = null; rise = 1; lower(0); settle(); show(null); await frame(); build(); show(now); scrollTo({ top: part * end(), behavior: 'instant' }); draw();
   }, 200); });
 
@@ -236,6 +251,6 @@
     scrollTo({ top: Math.min(kept ?? (part && part !== chapters[now].parts[0] ? down(part) : 0), end()), behavior: 'instant' });
     // Arriving at the top: show the small sheet, then let the lens rise.
     const came = root.classList.contains('came'), fresh = (came || asked < 0) && kept === undefined && !still.matches;
-    if (fresh) { rise = 0; draw(); pager.set(false, now, titles); root.classList.remove('wait'); setTimeout(() => { if (rise === 0 && !busy) zoom(1); }, came ? 340 : 700); } else { draw(); root.classList.remove('wait'); }
+    if (fresh) { rise = 0; draw(); pager.set(false, now, titles); root.classList.remove('wait'); window.calm(came ? 340 : 600).then(() => { if (rise === 0 && !busy) zoom(1); }); } else { draw(); root.classList.remove('wait'); }
   });
 })();

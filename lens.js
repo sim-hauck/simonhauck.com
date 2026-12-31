@@ -169,9 +169,9 @@
     const vw = document.documentElement.clientWidth, vh = links[0].parentNode.offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), tall = vw < 700, snug = vw < 900;
     // The same piece of glass as on every other page: see --side, --over and
     // --under in style.css.
-    const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 12 : 40, w = vw - side * 2, h = vh - top - foot;
+    const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 40, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot;
     const rim = snug ? 14 : 30;
-    V = { vw, vh, dpr, tall, w, h, rim, rad: snug ? 48 : Math.min(116, Math.max(80, vh * .125)), iw: w, ih: h, bar: (top - foot) / 2, lead: document.querySelector('.empty').offsetHeight / vh };
+    V = { vw, vh, dpr, tall, snug, w, h, rim, rad: snug ? 48 : Math.min(116, Math.max(80, vh * .125)), iw: w, ih: h, deep: view, bar: top + h / 2 - vh / 2, lead: document.querySelector('.empty').offsetHeight / vh };
     V.line = snug ? Math.min(56, Math.max(18, vw * .047)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css
     // The sheet: every slide in view at once, centred, and small enough that the
     // glass has a long way to zoom.
@@ -219,7 +219,7 @@
     // The sheet starts centred, then pans until the slide is under the glass.
     const pan = V.pan = flight ? flight.pan : [0, 1].map(k => mix(([V.across, V.down][k] - 1) / 2, mix(a[k], b[k], pos % 1), go));
     // The glass comes up at life size, and the picture swells as it settles.
-    const mag = full ** (ease(rise) * (1 - (flight ? flight.dip : 0))), peek = V.tall ? 34 : 46, ly = cy + (vh - peek + h / 2 - cy) * (1 - rise) ** 2 / mag;
+    const mag = full ** (ease(rise) * (1 - (flight ? flight.dip : 0))), ly = cy + (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / mag;
     const seen = clamp(rise * 5 - 2), now = flight ? flight.to : Math.round(pos);
     V.rise = rise; V.pos = pos;
     // How many cards are off the stack. Once you've moved on, it's whole again.
@@ -281,6 +281,11 @@
     const at = V.rise < .5 ? -1 : Math.round(V.pos), to = clamp(at + way, -1, links.length - 1);
     if (to !== at) fly(to);
   }
+  // On a phone a swipe to either side does the same as one up or down. Up and down
+  // is the page's own scroll. Swipes from the very edge belong to the browser.
+  let from = null;
+  addEventListener('touchstart', e => { const t = e.touches[0]; from = e.touches.length > 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || e.target.closest('.top, .legend, .pager, .rail') ? null : [t.clientX, t.clientY]; }, { passive: true });
+  addEventListener('touchend', e => { if (!from || flying || !V) return; const t = e.changedTouches[0], x = from[0] - t.clientX, y = from[1] - t.clientY; from = null; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y) * 1.4) step(Math.sign(x)); }, { passive: true });
   let sum = 0, armed = true, heard = 0, low = 0, before = 0;
   function push(e) {
     if (e.ctrlKey || document.querySelector('.menu[open]')) return;
@@ -319,6 +324,9 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && up() && !document.querySelector('.menu[open]')) fly(-1); });
     open.onpointermove = e => { open.style.cursor = under(e) >= 0 ? 'zoom-in' : ''; };
     let w = innerWidth, h = innerHeight, timer;
-    addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { shown = null; measure(); }, 120); });
+    // When the address bar slides away the glass grows into the room it leaves, once
+    // the page has come to rest.
+    const grow = () => { clearTimeout(timer); timer = setTimeout(() => { if (!V.snug || innerHeight === V.deep) return; if (flying || ticking) return grow(); measure(); }, 180); };
+    addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { shown = null; measure(); }, 120); });
   });
 })();

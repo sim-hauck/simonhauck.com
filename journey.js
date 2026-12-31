@@ -31,7 +31,7 @@
     for (const s of steps) s.h = s.stay.offsetHeight;
     steps.forEach((s, i) => {
       const long = s.h > lens - 72, at = middle - s.h / 2; s.long = long; s.el.classList.toggle('long', long);
-      s.stay.style.top = long ? '' : at + 'px'; s.el.style.height = s.h + (long ? 0 : lens * (snug ? .26 : .4)) + 'px'; s.el.style.setProperty('margin-bottom', (i < steps.length - 1 ? lens * (snug ? .2 : .5) : 0) + 'px', 'important');
+      s.stay.style.top = long ? '' : at + 'px'; s.el.style.height = s.h + (long ? 0 : lens * (snug ? .3 : .4)) + 'px'; s.el.style.setProperty('margin-bottom', (i < steps.length - 1 ? lens * .5 : 0) + 'px', 'important');
       if (s.first) s.section.style.scrollMarginTop = (long ? glass.top + 40 : at - 12) + 'px';
     });
     // The last one holds until the page ends.
@@ -50,7 +50,7 @@
       s.el.classList.toggle('on', Math.abs(off) < 14); s.el.classList.toggle('been', off < 14);
     }
   }
-  wrap(); document.fonts.ready.then(measure); measure();
+  wrap(); document.fonts.ready.then(measure); addEventListener('load', measure); measure();
   let timer, w = innerWidth, h = innerHeight; addEventListener('scroll', move, { passive: true });
   addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; measure(); }, 120); });
   addEventListener('beforeprint', unwrap); addEventListener('afterprint', () => { wrap(); measure(); });
