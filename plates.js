@@ -94,6 +94,10 @@
     menus: p => { p.rect(0, 4, 46, 42, {}); [10, 21, 32].forEach((y, i) => p.hole(7, y, [30, 22, 30][i], 4)); p.fill((x, y) => { const a = Math.max(Math.abs(x - 77) - 11, 0), b = Math.max(Math.abs(y - 28) - 14, 0); return Math.hypot(a, b) <= 12; }, M); [18, 29, 40].forEach((y, i) => p.hole(64, y, [26, 26, 16][i], 4)); p.frame(0, 58, 60, 38, {}); [68, 80].forEach((y, i) => p.rect(9, y, [40, 28][i], 4, { lean: 0 })); p.rect(70, 60, 30, 36, { tone: BOLD, lean: 0 }); [68, 80].forEach(y => p.hole(76, y, 18, 4)); },
     keys: p => { p.frame(0, 14, 100, 74, { tone: FAINT }); const k = (x, y, w, o) => p.rect(x, y, w, 14, o || {}); for (let i = 0; i < 5; i++) k(9 + i * 17.2, 24, 13); k(9, 44, 28, M); k(41, 44, 14); k(59, 44, 14); k(77, 44, 14, M); k(9, 64, 14); k(27, 64, 46); k(77, 64, 14); },
     detour: p => { p.poly([[0, 28], [5, 6], [33, 6], [38, 28]], M); p.line([[44, 18], [90, 18], [90, 44], [12, 44], [12, 80], [28, 80]], 4.5, { lean: 0 }); p.poly([[28, 67], [46, 80], [28, 93]], { lean: 0, gap: 0 }); p.poly([[54, 58], [70, 58], [75, 65], [100, 65], [100, 98], [54, 98]], {}); p.hole(60, 74, 34, 2); },
+    // A row of open tabs; one comes down and is kept, a card among the others.
+    rest: p => { [0, 1, 2, 3].forEach(i => { if (i !== 1) p.rect(i * 26, 0, 22, 13, { tone: FAINT }); }); p.frame(26, 0, 22, 13, { tone: FAINT }); p.arrow([[37, 19], [37, 40]], 5, M); p.frame(0, 45, 100, 53, {}); [0, 1, 2].forEach(i => { p.rect(6 + i * 31, 53, 26, 16, i === 1 ? M : { tone: FAINT }); p.rect(6 + i * 31, 76, 26, 16, { tone: FAINT }); }); },
+    // Votes, as bars under their names.
+    votes: p => [268, 173, 106, 98].forEach((v, i) => p.rect(0, i * 25 + 9.5, v / 2.68, 11, { exact: true, tone: i ? PLAIN : BOLD, lean: i ? 1 : -1 })),
     calm: p => { p.rect(0, 13, 100, 32, { tone: BOLD, lean: 0 }); p.rect(0, 66, 53, 32, { lean: 1.7 }); },
     // One person, two designs, and the one they go for.
     choice: p => { const w = (x, o, bars) => { p.rect(x, 0, 64, 62, { ...o, tone: FAINT }); bars.forEach(([a, b, c, d]) => p.rect(x + a * 1.37, b * 1.32, c * 1.37, d * 1.32, o)); }; w(0, {}, [[4, 5, 12, 7], [20, 5, 9, 7], [33, 5, 9, 7], [4, 16, 20, 9], [28, 16, 14, 9], [4, 29, 9, 12], [17, 29, 25, 12]]); w(71, { tone: BOLD, lean: -1 }, [[4, 5, 10, 36], [18, 5, 24, 15], [18, 26, 24, 15]]); p.person(103, 78, 34, { tone: BOLD }); },
@@ -131,11 +135,11 @@
 
     // Spotify
     middle: p => { p.disc(50, 50, 50, { tone: FAINT }); p.disc(50, 50, 33, { lean: -1 }); p.disc(50, 50, 17, { tone: BOLD, lean: 0 }); },
-    three: p => { p.person(16, 37, 32, {}); p.person(50, 37, 32, {}); p.person(84, 37, 32, { tone: BOLD, lean: -1 }); },
+    three: p => { p.person(22, 34, 44, {}); p.person(75, 34, 44, {}); p.person(128, 34, 44, { tone: BOLD, lean: -1 }); },
     // One row of a playlist for each of the 33 songs.
-    songs: p => { for (let k = 0; k < 33; k++) { const long = p.cols > 80, i = k % (long ? 11 : 3), j = Math.floor(k / (long ? 11 : 3)); p.fill((x, y, a, b) => long ? Math.floor(b / 4) === j && b % 4 < 3 && Math.floor(a / 8) === i && a % 8 < 7 : Math.floor(b / 3) === j && b % 3 < 2 && x > i * 34.4 && x < i * 34.4 + 31, k < 22 ? { tone: BOLD, gap: 0 } : { tone: FAINT, lean: -1, gap: 0 }); } },
+    songs: p => { const w = p.cols > 80 ? 8 : 5; for (let k = 0; k < 33; k++) p.fill((x, y, a, b) => Math.floor(b / 4) === Math.floor(k / 11) && b % 4 < 3 && Math.floor(a / w) === k % 11 && a % w < w - 1, k < 22 ? { tone: BOLD, gap: 0 } : { tone: FAINT, lean: -1, gap: 0 }); },
     // How far each of them would let Spotify roam, from their settings: 52% and 93%.
-    roam: p => { p.disc(18, 45, 18, {}); p.disc(18, 45, 7, { tone: BOLD, lean: 0 }); p.disc(68, 45, 32, {}); p.disc(68, 45, 7, { tone: BOLD, lean: 0 }); },
+    roam: p => { p.disc(21, 39, 20, {}); p.disc(21, 39, 7, { tone: BOLD, lean: 0 }); p.disc(105, 39, 39, {}); p.disc(105, 39, 7, { tone: BOLD, lean: 0 }); },
     gateway: p => { const a = (x, y) => Math.hypot(x - 52, y - 50) <= 38, b = (x, y) => Math.hypot(x - 98, y - 50) <= 38; p.fill(a, {}); p.fill(b, { lean: -1 }); p.fill((x, y) => a(x, y) && b(x, y), { tone: BOLD, lean: 0 }); },
     ways: p => { p.rect(6, 0, 54, 47, {}); p.disc(103, 24, 24, { lean: -1 }); p.poly([[36, 99], [67.5, 50], [99, 99]], { lean: 0 }); [[33, 24, 27], [103, 24, 27], [67.5, 82, 21]].forEach(([x, y, w]) => { p.cut((X, Y) => Math.hypot(X - x, Y - y) < w * .66); p.person(x, y - 3, w, { tone: BOLD, lean: 0 }); }); },
 
@@ -149,7 +153,7 @@
     social: p => { p.person(15, 46, 36, {}); p.person(85, 46, 36, {}); p.person(50, 42, 58, M); },
     alone: p => { p.poly([[0, 46], [50, 4], [100, 46], [94, 52], [50, 15], [6, 52]], {}); p.fill((x, y) => y > 48 && y < 96 && (x > 11 && x < 15.5 || x > 84.5 && x < 89) || y > 91.5 && y < 96 && x > 11 && x < 89, { gap: 0 }); p.person(50, 58, 38, M); },
     carer: p => { p.person(78, 62, 38, {}); p.person(34, 38, 66, M); p.heart(34, 67, 11, { tone: FAINT, gap: 0 }); p.cut((x, y) => { const a = (x - 34) / 11 * 1.25, b = (67 - y) / 11 * 1.25 + .15; return (a * a + b * b - 1) ** 3 - a * a * b ** 3 <= 0; }); },
-    equal: p => { p.person(24, 32, 46, {}); p.person(76, 32, 46, M); [72, 86].forEach(y => p.rect(14, y, 72, 6.4, { tone: BOLD, lean: 0 })); },
+    equal: p => { p.person(30, 34, 56, {}); p.person(105, 34, 56, M); [74, 88].forEach(y => p.rect(2, y, 131, 6.4, { tone: BOLD, lean: 0 })); },
     // Spotify, Sage Advice: one button, one job.
     once: p => { p.line([[4, 30], [24, 30], [66, 72], [84, 72]], 7, {}); p.line([[4, 72], [24, 72], [66, 30], [84, 30]], 7, M); p.poly([[80, 16], [100, 30], [80, 44]], { ...M, gap: 0 }); p.poly([[80, 58], [100, 72], [80, 86]], { gap: 0 }); },
 
@@ -221,7 +225,7 @@
   function grain() {
     const c = document.createElement('canvas'); c.width = c.height = 220; const k = c.getContext('2d');
     for (let n = 0; n < 5200; n++) { k.fillStyle = Math.random() > .5 ? 'rgb(255 255 255 / .03)' : 'rgb(0 0 0 / .018)'; k.fillRect(Math.random() * 220, Math.random() * 220, 1 + Math.random() * 3, 1.2); }
-    document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+    document.documentElement.style.setProperty('--grain', `url(${asImage(c)})`);
   }
 
   // The request chart counts months, so it is set in whole strokes: 68 across,

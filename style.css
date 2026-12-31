@@ -2510,8 +2510,6 @@ html::-webkit-scrollbar { display: none; }
 @media screen and (min-width: 900px) { .saying.saying { white-space: normal; color: #fff; font: 500 17px/1.3 var(--face); text-wrap: balance; } }
 
 /* One look at every desktop section, side by side, and what it settled. */
-.chooser h3 button { all: unset; cursor: inherit; }
-.chooser .under { display: none; }
 @media screen and (min-width: 900px) {
   /* Two sizes of reading: the story, and a short lead that stands beside a figure. One gap
      above every caption. */
@@ -2530,22 +2528,6 @@ html::-webkit-scrollbar { display: none; }
   .case:not(.resume):not(#a#b#c#d):not(#e) .body .beat > .side.compare { width: min(100%, calc(var(--tall) * 1.0537)) !important; }
 
   /* The list on the left, one large screen on the right. */
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser { --w8: calc((100% - 11 * var(--gut)) / 12 * 8 + 7 * var(--gut)); position: relative; align-content: space-between; row-gap: 0 !important; aspect-ratio: auto; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser::before { content: ""; grid-column: 5 / -1; grid-row: 1 / 5; aspect-ratio: 1.6; margin-bottom: 40px; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li { grid-column: 1 / 5 !important; position: static; padding: 0 0 20px !important; border: 0; cursor: pointer; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li > :is(h3, p) { opacity: .64 !important; transition: opacity .2s; max-width: none !important; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li:is(.on, :hover) > :is(h3, p) { opacity: 1 !important; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li > h3 { margin: 0 !important; }
-  .chooser > li.on > h3 button { box-shadow: 0 2px currentColor; }
-  .chooser > li > h3 button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li > p > .fig { display: none !important; }
-  .chooser > li > img { position: absolute !important; top: 0; right: 0; width: var(--w8) !important; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li > .under { color: inherit !important; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .plate.deep .bits.chooser > li > .under { color: #fff6e6 !important; }
-  .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits.chooser > li > .under > .fig { color: inherit !important; }
-  .chooser > li > .under { display: block; position: absolute; left: calc(100% - var(--w8)); top: 0; padding-top: calc(var(--w8) / 1.6 + 16px); pointer-events: none; font: 400 16px/24px var(--face); opacity: 0; transition: opacity .25s; }
-  .chooser > li.on > img { opacity: 1; visibility: visible; transition: opacity .25s; }
-  .chooser > li.on > .under { opacity: 1; }
 
   .case:not(.resume):not(#a#b#c#d):not(#e) .body .bits > li > p, .case:not(.resume):not(#a#b#c#d):not(#e) .body figcaption { text-wrap: wrap !important; }
 
@@ -2641,3 +2623,115 @@ html::-webkit-scrollbar { display: none; }
 @media screen and (min-width: 900px) {
   .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .side > .art + figcaption, .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.pairs > li > p { margin-top: 0 !important; padding-top: 36px; }
 }
+
+/* Four screens, two to a row, all in view: the picture first, then its name large
+   enough to scan, then what was wrong or what changed. */
+@media screen and (min-width: 900px) {
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.screens:not(.three) { row-gap: 64px !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.screens:not(.three) > li > h3 { margin-top: 24px !important; font-size: clamp(26px, 2.1vw, 36px) !important; line-height: 1.15 !important; letter-spacing: -.03em; }
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.screens:not(.three) > li > p { margin-top: 8px !important; }
+}
+@media screen and (max-width: 899px) {
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.screens { row-gap: 52px !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.screens > li > h3 { margin-top: 18px !important; font-size: 25px !important; line-height: 1.15 !important; letter-spacing: -.03em; }
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.screens > li > p { margin-top: 6px !important; }
+}
+
+/* FOUR SIZES, for every page: a title, the line under it, the text, and the small print. */
+:root { --title: clamp(34px, 9.8vw, 46px); --lead: 20px; --body: 16px; --small: 15px; }
+@media screen and (min-width: 900px) { :root { --title: clamp(40px, min(4.4vw, 8svh), 82px); --lead: clamp(19px, min(1.72vw, 3.15svh), 32px); --body: clamp(16px, min(1.28vw, 2.35svh), 23px); --small: clamp(15px, 1.17vw, 20px); } }
+/* THE BOOK. Three kinds of page and nothing else, each with one colour of its own.
+   A page of text: a large title, one bold line, a few sentences, one figure. Cream.
+   A screen: the product, as large as the glass allows, its caption underneath. Black.
+   A quote, which closes every chapter. The case study's own colour. */
+@media screen {
+  .book .said.said.tone { background-color: var(--ground); color: #14120f; }
+}
+@media screen {
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > *:not(#h) { margin-block: 0 !important; }
+}
+@media screen and (min-width: 900px) {
+  .case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f) { --head: var(--title); --pad: clamp(44px, 9svh, 112px); --room: calc(var(--lens) - 2 * var(--pad)); }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat { row-gap: clamp(18px, 3.8svh, 40px) !important; align-content: center; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > h2 { grid-column: 1 / 7 !important; line-height: 1 !important; letter-spacing: -.045em; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > div > p { font-size: var(--body) !important; line-height: 1.5 !important; margin: 0 0 .85em !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > div > p:first-child { font-size: var(--lead) !important; line-height: 1.25 !important; font-weight: 500 !important; letter-spacing: -.02em !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side { grid-column: 7 / -1 !important; align-self: center !important; justify-self: start !important; margin: 0 !important; width: min(100%, (var(--room) - 84px) * var(--r, 1.3)) !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art { margin-top: 0 !important; max-width: 100% !important; aspect-ratio: 1.35 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art[data-wide] { aspect-ratio: var(--a, 1.35) !important; width: min(100%, (var(--room) - 84px) * var(--a, 1.35)) !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art[data-scene="middle"] { aspect-ratio: 1 !important; width: min(100%, var(--room) - 84px) !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art + figcaption { padding-top: 26px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame { --wide: min(100%, calc((var(--lens) - 150px) * var(--r, 1.6))); padding-block: 28px !important; row-gap: 16px !important; align-content: center; min-height: var(--lens); }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame > :is(.shots, .say) { grid-column: 3 / 11 !important; justify-self: center !important; width: var(--wide) !important; margin: 0 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.themes { --wide: min(100%, calc((var(--lens) - 200px) * 1.6)); }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.themes > .shots { row-gap: 22px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.themes > .shots > .controls { margin: 0 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame > .say > p { max-width: none !important; }
+}
+@media screen {
+  .book .said :is(p, footer) { text-wrap: balance; }
+}
+@media screen and (max-width: 899px) {
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate { padding-block: 36px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat { row-gap: 14px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > h2 { font-size: var(--title) !important; line-height: 1 !important; letter-spacing: -.045em; margin: 0 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > div > p { font-size: var(--body) !important; line-height: 1.42 !important; margin: 0 0 10px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > div > p:first-child { font-size: var(--lead) !important; line-height: 1.2 !important; font-weight: 500 !important; letter-spacing: -.02em !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side { margin-top: 10px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art { aspect-ratio: 1.7 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art[data-wide] { aspect-ratio: var(--a, 1.35) !important; width: min(100%, 215px * var(--a, 1.35)) !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art[data-scene="middle"] { aspect-ratio: 1 !important; width: 230px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > img { width: min(100%, 250px * var(--r, 1.6)) !important; height: auto !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art:is([data-scene="votes"], [data-scene="changes"]) { aspect-ratio: 1.2 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .plate > .beat > .side > .art + figcaption { padding-top: 16px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body figcaption, .book:not(#a#b#c#d):not(#e):not(#f) .body .say > p { font-size: var(--small) !important; line-height: 1.35 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame { display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: stretch !important; gap: 0 !important; min-height: var(--lens) !important; padding-block: 36px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame > .say { margin-top: 18px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.themes > .shots > .controls { margin: 24px 0 0 !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 16px !important; justify-content: space-between !important; width: 100% !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .frame.themes #swatches { flex: 0 0 100% !important; display: grid !important; grid-template-columns: repeat(9, 1fr) !important; width: 100% !important; margin: 0 !important; gap: 0 !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .frame.themes #swatches button { width: 100% !important; padding: 8px 4px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.themes > .say { order: 5 !important; }
+}
+@media screen { .book:not(#a#b#c#d) figcaption a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; } }
+/* Quotes start on the same left line as every heading. */
+@media screen {
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .said { align-items: flex-start !important; text-align: left !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .said > :is(p, footer) { margin-inline: 0 !important; text-align: left !important; text-indent: -.42em; padding-left: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .said > footer { text-indent: 0; }
+}
+/* A picture on its own is a slide too: the same air above and below, and it fills the glass. */
+@media screen {
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .dial:not(#h) { padding-block: clamp(36px, 7svh, 72px) !important; min-height: var(--lens) !important; align-content: center !important; }
+}
+@media screen and (max-width: 899px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body > section > .said > p { text-indent: 0; } }
+/* Several pictures on one screen: one height, filling the same width as a single one. */
+@media screen {
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.row > .shots { display: flex !important; gap: 12px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.row > .shots > img { flex: var(--k) 1 0 !important; width: 0 !important; min-width: 0 !important; height: auto !important; margin: 0 !important; }
+}
+@media screen and (min-width: 900px) {
+  .book:not(#a#b#c#d):not(#e):not(#f) .body figcaption, .book:not(#a#b#c#d):not(#e):not(#f) .body .say > p { font-size: var(--small) !important; line-height: 1.45 !important; }
+}
+/* The resume, in the same four. */
+@media screen {
+  .resume:not(#a#b#c#d):not(#e) .journey .stay > :is(.where, h2) { font-size: var(--title) !important; line-height: 1 !important; letter-spacing: -.045em !important; }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay h3, .resume:not(#a#b#c#d):not(#e) .journey .stay > h2 + p { font-size: var(--lead) !important; line-height: 1.25 !important; font-weight: 500 !important; letter-spacing: -.02em !important; }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay time { font-size: var(--small) !important; line-height: 1.45 !important; }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay > p:not(h2 + p), .resume:not(#a#b#c#d):not(#e) .journey .stay :is(li, .cols p) { font-size: var(--body) !important; line-height: 1.5 !important; }
+}
+@media screen {
+  /* On the resume the text fades in where it stands, on its column. */
+  .resume:not(#a#b#c#d):not(#e) .journey .stay { --come: 0 !important; }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay time { color: var(--ground) !important; }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay p > a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+}
+@media screen {
+  /* One gap between every picture or drawing and its caption. */
+  .book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side > :is(img, .art) + figcaption { margin: 0 !important; padding-top: 20px !important; }
+  .book:not(#a#b#c#d):not(#e):not(#f):not(#g) figcaption a { display: inline-block; padding-block: 4px; margin-block: -4px; }
+}
+@media screen and (min-width: 900px) { .book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .frame { row-gap: 20px !important; } }
+@media screen and (max-width: 899px) { .book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .frame > .say { margin-top: 20px !important; } }
+/* The first slide starts right where the cover ends. */
+@media screen { .book.book.book:not(#a#b#c#d):not(#e):not(#f) .body { margin-top: 0 !important; padding-top: 0 !important; } }
+@media screen and (max-width: 899px) { .book.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .art[data-scene="songs"] { aspect-ratio: 2 !important; height: auto !important; width: 100% !important; max-width: none !important; } }

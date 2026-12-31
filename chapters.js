@@ -51,7 +51,8 @@
   // On a phone the page is narrower than the glass until the lens has landed, so each
   // card's colour is carried on past its sides for as long as that takes.
   const spill = () => {
-    document.querySelectorAll('.body > section > *').forEach(e => { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') { e.style.setProperty('--spill', c); e.classList.add('spill'); } });
+    // Every colour is read before any is set: by turns, the whole page would be restyled for each card.
+    [...document.querySelectorAll('.body > section > *')].map(e => [e, getComputedStyle(e).backgroundColor]).forEach(([e, c]) => { if (c !== 'rgba(0, 0, 0, 0)') { e.style.setProperty('--spill', c); e.classList.add('spill'); } });
     const hero = document.querySelector('.hero'), c = hero.querySelector('canvas'); if (!c.width) return;
     const small = document.createElement('canvas'), H = small.height = 200; small.width = 1; const k = small.getContext('2d'); k.drawImage(c, 0, 0, Math.max(4, c.width * .02), c.height, 0, 0, 1, H);
     const d = k.getImageData(0, 0, 1, H).data, at = y => `rgb(${d[y * 4]} ${d[y * 4 + 1]} ${d[y * 4 + 2]})`, far = y => Math.abs(d[y * 4] - d[40]) + Math.abs(d[y * 4 + 1] - d[41]) + Math.abs(d[y * 4 + 2] - d[42]);
@@ -65,7 +66,10 @@
     V = { vw, vh, tall, peek, w: glass.width, h: glass.height, x: glass.left, y: V ? V.y : glass.top, r: parseFloat(getComputedStyle(document.querySelector('.bevel')).borderTopLeftRadius), cx: vw / 2 }; V.cy = V.y + V.h / 2;
     sheet.replaceChildren(); sheet.style.cssText = ''; around.style.clipPath = '';
     chapters.forEach((c, i) => {
-      c.el = document.createElement('div'); c.shell = copy(i); c.el.className = 'mini'; c.shell.style.width = vw + 'px'; c.el.append(c.shell); sheet.append(c.el);
+      c.el = document.createElement('div'); c.shell = copy(i); c.el.className = 'mini'; c.shell.style.width = vw + 'px'; c.el.append(c.shell);
+    });
+    sheet.append(...chapters.map(c => c.el)); // all in at once, then measured, so the page is laid out once
+    chapters.forEach(c => {
       const o = c.shell.getBoundingClientRect(), a = [...c.shell.querySelectorAll(CARD)].map(e => e.getBoundingClientRect());
       c.up = a[0].top - o.top; c.H = Math.max(...a.map(r => r.bottom)) - a[0].top; c.stops = a.map(r => r.top - a[0].top);
     });
@@ -239,6 +243,10 @@
     if (!side && !way || (e.key === ' ' && e.target.closest('button, summary, a'))) return;
     if (busy) return e.preventDefault(); if (rise < 1) { e.preventDefault(); return zoom(1); }
     if (side) { e.preventDefault(); if (!e.repeat) step(side); } else if (!e.repeat && rested(way)) { e.preventDefault(); push(way); }
+    else if (body.classList.contains('book')) { // a page at a time, as in a deck
+      const y = scrollY, stops = chapters[now].parts.flatMap(p => [...p.children]).map(p => Math.round(p.getBoundingClientRect().top + y - V.y)).filter(t => t < end() - 8).concat(0, end()).sort((a, b) => a - b), to = way > 0 ? stops.find(t => t > y + 8) : stops.findLast(t => t < y - 8);
+      if (to !== undefined) { e.preventDefault(); if (!e.repeat) scrollTo({ top: to, behavior: still.matches ? 'instant' : 'smooth' }); }
+    }
   });
   // On the sheet, pick any card in any column. Off the glass, step back out.
   around.addEventListener('click', e => {

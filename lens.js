@@ -164,6 +164,7 @@
   const within = s => s >= PILE - .01 && s <= PILE + DEEP - 1 + .01;
   const swells = (to, dt, slow = 200) => { swell += (to - swell) * (1 - Math.exp(-dt / slow)); if (swell < .002) swell = 0; };
   let seed = [0, 0], loose = 0; const reseed = lift => { loose = lift ? 1 + Math.random() * .1 : loose || Math.random() > .36 ? 0 : .65 + Math.random() * .1; seed = [Math.random() * 6.3, Math.random() * 6.3]; };
+  let rest = null; // draws the large cards still to come
   let V, pictures = [], shown = null, ticking = false, last = 0, glint = 0; // glint: how fast and which way things move, eased, -1 to 1
   function measure() {
     const vw = document.documentElement.clientWidth, vh = links[0].parentNode.offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), tall = vw < 700, snug = vw < 900;
@@ -180,14 +181,19 @@
     canvas.width = vw * dpr; canvas.height = canvas.offsetHeight * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
     document.body.style.setProperty('--lens-w', w + 'px'); document.body.style.setProperty('--bar', V.bar + 'px'); document.body.style.setProperty('--line', (vw - w) / 2 + V.line + 'px'); document.body.style.setProperty('--lens-h', h + 'px');
     const max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192), k = Math.min(dpr, max / (V.iw * COLS), max / (V.ih * ROWS));
-    const sheet = (W, H) => {
-      const s = new OffscreenCanvas(W * COLS, H * ROWS), c = s.getContext('2d');
-      links.forEach((_, i) => { c.save(); c.translate(i % COLS * W, Math.floor(i / COLS) * H); c.beginPath(); c.rect(0, 0, W, H); c.clip(); drawFrame(c, i, W, H, tall); c.restore(); });
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, s);
+    // One card at a time, each on its own piece of the sheet. The large ones wait their
+    // turn, one to a frame, so the page never stops to draw them all; reaching for the
+    // glass before they are done draws the rest at once.
+    const sheet = (unit, W, H, wait) => {
+      const page = new OffscreenCanvas(W, H), c = page.getContext('2d'); let i = 0;
+      gl.activeTexture(unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, W * COLS, H * ROWS, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+      const one = () => { c.save(); drawFrame(c, i, W, H, tall); c.restore(); gl.activeTexture(unit); gl.texSubImage2D(gl.TEXTURE_2D, 0, i % COLS * W, Math.floor(i / COLS) * H, gl.RGB, gl.UNSIGNED_BYTE, page); if (++i === links.length) { rest = null; if (unit === gl.TEXTURE0) gl.generateMipmap(gl.TEXTURE_2D); } };
+      const all = () => { while (i < links.length) one(); }; if (!wait) return all();
+      rest = all; requestAnimationFrame(function next() { if (rest !== all) return; one(); if (rest === all) requestAnimationFrame(next); });
     };
     gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wear(w, h, V.rad, rim, dpr)); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.activeTexture(gl.TEXTURE1); sheet(Math.round(cell * dpr), Math.round(tallness * dpr));
-    gl.activeTexture(gl.TEXTURE0); sheet(Math.floor(V.iw * k), Math.floor(V.ih * k)); gl.generateMipmap(gl.TEXTURE_2D);
+    rest = null; sheet(gl.TEXTURE1, Math.round(cell * dpr), Math.round(tallness * dpr));
+    sheet(gl.TEXTURE0, Math.floor(V.iw * k), Math.floor(V.ih * k), true);
     been = null; draw(shown ?? scrollY / vh);
   }
   const ease = x => x * x * (3 - 2 * x), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -221,14 +227,14 @@
     // The glass comes up at life size, and the picture swells as it settles.
     const mag = full ** (ease(rise) * (1 - (flight ? flight.dip : 0))), fall = (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / mag, off = V.off = !flight ? 0 : flight.pull === undefined ? flight.off ?? 0 : flight.pull - fall, ly = cy + fall + off;
     const seen = clamp(rise * 5 - 2), now = flight ? flight.to : Math.round(pos);
-    V.rise = rise; V.pos = pos;
+    V.rise = rise; V.pos = pos; if (rise > 0) rest?.();
     // How many cards are off the stack. Once you've moved on, it's whole again.
     V.deal = flight ? flight.deal : rise < 1 || pos >= PILE + DEEP ? 0 : clamp(pos - PILE, 0, DEEP - 1); gl.uniform1f(U.deal, V.deal);
     counter.style.cssText = `opacity:${seen};visibility:${seen ? 'visible' : 'hidden'}`; mark(now);
     // The button sits inside the picture, under the words, once the glass settles.
     const inset = V.line, ready = clamp(rise * 8 - 7) * (1 - clamp((flight?.dip ?? 0) * 8));
     told(flight ? flight.up : rise > .5, now);
-    [cta, picks].forEach((e, k) => { const on = (now === pile) === !!k ? ready : 0; e.style.cssText = `left:${(vw - V.w) / 2 + inset}px;${V.tall && (k || now) ? `width:${V.w - inset * 2}px;` : ''}opacity:${on};visibility:${on ? 'visible' : 'hidden'};transform:translateY(${ly + h / 2 - inset - 52}px)`; });
+    [cta, picks].forEach((e, k) => { const on = (now === pile) === !!k ? ready : 0; e.style.cssText = `left:${(vw - V.w) / 2 + inset}px;${V.tall ? `width:${V.w - inset * 2}px;` : ''}opacity:${on};visibility:${on ? 'visible' : 'hidden'};transform:translateY(${ly + h / 2 - inset - 52}px)`; });
     if (cta.dataset.i !== String(now)) { cta.dataset.i = now; cta.href = links[now].getAttribute('href'); cta.textContent = links[now].dataset.cta; }
     gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.mid, vw / 2 * dpr, cy * dpr); gl.uniform2f(U.lens, vw / 2 * dpr, ly * dpr);
     gl.uniform2f(U.hs, V.w / 2 * dpr, h / 2 * dpr); gl.uniform2f(U.size, V.px * full * dpr, V.py * full * dpr); gl.uniform2f(U.pan, pan[0] + drift(), pan[1]); gl.uniform1f(U.lamp, lamp); gl.uniform2f(U.gap, V.gap / V.px, V.low / V.py); gl.uniform1f(U.across, V.across); gl.uniform1f(U.bare, 1 - clamp(rise * 4 - 3) * (V.tall ? 1 : 1 - clamp((flight?.dip ?? 0) * 4)));

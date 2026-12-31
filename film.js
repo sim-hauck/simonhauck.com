@@ -56,7 +56,10 @@
       k.restore();
     },
   };
-  document.documentElement.style.setProperty('--film', `url(${tile.toDataURL()})`);
+  // A drawing as a short address. Written out in full inside the styles it would run
+  // to half a million letters, read again for every card on every change.
+  window.asImage = canvas => { const [, data] = canvas.toDataURL().split(','), raw = atob(data), bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); return URL.createObjectURL(new Blob([bytes], { type: 'image/png' })); };
+  document.documentElement.style.setProperty('--film', `url(${asImage(tile)})`);
   const dots = devicePixelRatio || 1, unit = innerWidth < 900 ? innerWidth / 330 : innerWidth * .89 / 860, hair = Math.max(1, Math.round(WIDE * unit * dots)) / dots;
   document.querySelectorAll('.case .plate:not(.intro), .case .said, .case .act > *').forEach((card, i) => {
     if (card.matches('.act > *')) return; // product screens stay clean
