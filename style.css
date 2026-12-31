@@ -2505,3 +2505,6 @@ html::-webkit-scrollbar { display: none; }
   .case.case :is(.plate.deep, .plate.intro, .frame) .beat :is(div p, p + p), .case.case.case .intro .outline p { color: color-mix(in srgb, currentColor 95%, transparent); }
   .case.case .plate.deep .bits h3 + p, .case.case .body .screens h3 + p { opacity: .95 !important; }
 }
+
+/* In the gallery on a computer, the words sit at the top right with the cards under them. */
+@media screen and (min-width: 900px) { .saying.saying { white-space: normal; color: #fff; font: 500 17px/1.3 var(--face); text-wrap: balance; } }

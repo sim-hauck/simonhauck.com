@@ -127,19 +127,27 @@
   function lay() {
     const { vw, vh, w, h, snug, rim, line: edge, bar } = V, { nav, own } = rails[open], n = own.length, odd = n % 2, wide = w > h * 1.15, x0 = (vw - w) / 2, y0 = vh / 2 + bar - h / 2, gap = snug ? 6 : 8;
     let view, box, cell, cols, high = c => c * .64;
-    if (wide) {
+    if (wide && !snug) {
+      // On a computer: what it is, at the top right, and the small cards under it. The
+      // cards start below the longest line in the set, so they never move.
+      const W = Math.round(Math.min(230, Math.max(150, vw * .125))), left = w - edge - W, top = rim + 24, said = line.cloneNode(true); said.style.cssText = `width:${W}px;visibility:hidden`; line.after(said);
+      const tall = Math.max(...own.map(p => { said.firstChild.textContent = p.el.dataset.say; return said.offsetHeight; })); said.remove();
+      cols = 2; const rows = Math.ceil((n + (n > 12 ? odd : 0)) / 2), from = top + tall + 18;
+      cell = Math.min(60, ((h - from - rim - 14 + gap) / rows - gap) / .64); box = [left, from, 2 * cell + gap]; view = [0, 0, left - 32, h];
+    } else if (wide) {
       // A long set runs in pairs, so the last row or the first stays on its own.
       cols = n > 12 ? 2 : 1; const rows = Math.ceil((n + (cols === 2 ? odd : 0)) / cols), most = h - 2 * (rim + (snug ? 14 : 30));
       cell = Math.min(cols === 2 ? 76 : 104, ((most + gap) / rows - gap) / .64); const W = cols * cell + (cols - 1) * gap, H = rows * (high(cell) + gap) - gap, right = snug ? 24 : edge;
-      box = [w - right - W, (h - H) / 2, W]; view = [0, 0, w - right - W - (snug ? 12 : 28), h - (snug ? 0 : 46)]; // room for the caption under the picture
+      box = [w - right - W, (h - H) / 2, W]; view = [0, 0, w - right - W - (snug ? 12 : 28), h];
     } else {
       const W = w - 2 * edge, flat = own.filter(p => !p.long), need = Math.min(h * .56, flat.length ? Math.max(...flat.map(p => (w - 2 * (rim + (snug ? 6 : 34))) / p.ratio)) + rim + 34 : h * .56);
       let H; for (cols = Math.min(3, n); ; cols++) { cell = (W - gap * (cols - 1)) / cols; if (cols === 2) cell = Math.min(cell, W * .4); H = Math.ceil(n / cols) * (high(cell) + gap) - gap; if (H <= h - need - 64 - edge - 16 || cols === 8) break; }
       box = [edge, h - edge - 14 - H, W]; view = [0, 0, w, h - edge - 14 - H - 62];
     }
     V.view = view; V.wide = wide;
-    nav.style.cssText = `left:${x0 + box[0]}px;top:${y0 + box[1]}px;width:${Math.ceil(box[2]) + 1}px;gap:${gap}px;--cell:${cell}px;--cols:${cols}`; nav.classList.toggle('odd', wide && cols === 2 && !!odd);
-    line.style.cssText = wide ? `left:${x0 + edge}px;top:${y0 + (snug ? h : view[3] - 6)}px;line-height:${snug ? vh - y0 - h : 28}px` : `left:${x0 + edge}px;top:${y0 + view[3] + 10}px;line-height:44px`;
+    nav.style.cssText = `left:${x0 + box[0]}px;top:${y0 + box[1]}px;width:${Math.ceil(box[2]) + 1}px;gap:${gap}px;--cell:${cell}px;--cols:${cols}`; nav.classList.toggle('odd', wide && cols === 2 && !!odd && n > 12);
+    
+    line.style.cssText = wide && !snug ? `left:${x0 + box[0]}px;top:${y0 + rim + 24}px;width:${w - edge - box[0]}px` : wide ? `left:${x0 + edge}px;top:${y0 + h}px;line-height:${vh - y0 - h}px` : `left:${x0 + edge}px;top:${y0 + view[3] + 10}px;line-height:44px`;
   }
 
   // Some pictures move: a recording of someone using the page. It plays only while
@@ -197,7 +205,7 @@
   // Where the lens can be set down in the open project: once on most pictures, and
   // several times on the way down a long page. The other projects leave the page.
   function set() {
-    lay(); const { snug, rim, view } = V, vh = view[3], left = V.wide && !snug ? V.line : rim + 6, inX = V.wide ? view[2] - left : view[2] - 2 * (rim + (snug ? 6 : 34)), inY = V.wide && !snug ? vh - rim - 24 - 22 : vh - (V.wide ? 2 : 1) * (rim + (snug ? 10 : 24)); V.mid = [V.wide ? left + inX / 2 : view[2] / 2, V.wide && !snug ? rim + 24 + inY / 2 : V.wide ? vh / 2 : vh - inY / 2]; stops = [];
+    lay(); const { snug, rim, view } = V, vh = view[3], left = V.wide && !snug ? V.line : rim + 6, inX = V.wide ? view[2] - left : view[2] - 2 * (rim + (snug ? 6 : 34)), inY = vh - (V.wide ? 2 : 1) * (rim + (snug ? 10 : 24)); V.mid = [V.wide ? left + inX / 2 : view[2] / 2, V.wide ? vh / 2 : vh - inY / 2]; stops = [];
     document.querySelectorAll('.stop.more').forEach(e => e.remove());
     pics.forEach((p, i) => {
       p.el.classList.toggle('off', p.of !== open); if (p.of !== open) return;
