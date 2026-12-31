@@ -40,7 +40,7 @@
       return flap < 0 ? 1 : -1;
     },
   };
-  function hatch(c, x, y, w, h, color, u, kind) {
+  function hatch(c, x, y, w, h, color, u, kind) { if (!LINES[kind]) return; // a picture that never arrived
     const cols = Math.round(w / (u * 5)), rows = Math.round(h / (u * 12)), cw = w / cols, row = h / rows;
     c.save(); c.strokeStyle = color; c.lineWidth = u * 1.6; c.beginPath();
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {

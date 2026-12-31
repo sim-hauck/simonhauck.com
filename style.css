@@ -2628,3 +2628,16 @@ html::-webkit-scrollbar { display: none; }
   .case:not(.resume):not(#a#b#c#d):not(#e) .body .phones .three img { width: 100% !important; height: auto; }
 }
 .case .slidebar.slidebar { display: none; }
+
+/* FIGURES, one rule for all of them. A label belongs to its drawing: a name in bold, then
+   what it means, lighter. The caption is a step of its own, well clear of both. */
+@media screen {
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .side > .art + figcaption, .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.pairs > li > p { margin-top: 0 !important; padding-top: 30px; }
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body :is(.beat > .side, .shots, .shots > figure) > :is(img, .stage) + figcaption:has(> .fig) { margin-top: 22px !important; }
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.pairs > li > p { font-size: calc(var(--t-read) * .9) !important; }
+  .case.case.case .art .tag:has(> small) { font-size: clamp(20px, 1.6vw, 27px); letter-spacing: -.02em; line-height: 1.15; }
+  .case.case.case .art .tag > small { margin-top: 7px; font-size: clamp(16px, 1.2vw, 20px); font-weight: 400; line-height: 1.35; letter-spacing: 0; opacity: .84; text-wrap: pretty; }
+}
+@media screen and (min-width: 900px) {
+  .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .side > .art + figcaption, .case:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body .bits.pairs > li > p { margin-top: 0 !important; padding-top: 36px; }
+}
