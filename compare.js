@@ -20,7 +20,7 @@ document.querySelectorAll('.stage').forEach(stage => {
     if (e.pointerType !== 'touch') follow(e);
   });
   stage.addEventListener('pointermove', e => { if (stage.hasPointerCapture(e.pointerId)) follow(e); });
-  stage.addEventListener('click', follow);
+  stage.addEventListener('click', e => { if (innerWidth >= 900) follow(e); }); // on phones a tap opens it up close (inspect.js)
   // Under the picture, on phones.
   grip.addEventListener('pointerdown', e => { if (!e.button) { grip.setPointerCapture(e.pointerId); follow(e); } });
   grip.addEventListener('pointermove', e => { if (grip.hasPointerCapture(e.pointerId)) follow(e); });

@@ -59,7 +59,7 @@ window.pull = ({ top, start, move, end }) => {
   const away = out => { held = false; at = null; end(out); };
   addEventListener('touchstart', e => {
     if (held) return away(false);
-    const t = e.touches[0], y = e.touches.length > 1 || document.querySelector('.menu[open], .legend.open') || e.target.closest('input, .grip') ? -1 : top();
+    const t = e.touches[0], y = e.touches.length > 1 || document.querySelector('.menu[open], .legend.open, .inspect[open]') || e.target.closest('input, .grip') ? -1 : top();
     at = y > 0 && t.clientY > y - 26 && t.clientY < y + 44 ? { x: t.clientX, y: t.clientY } : null;
     if (at) e.target.style.webkitUserSelect = 'none'; // holding still a moment would pick up the text instead
   }, { passive: true, capture: true });

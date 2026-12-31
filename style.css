@@ -2424,3 +2424,28 @@ html::-webkit-scrollbar { display: none; }
 .reel input::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: #fff; }
 .reel input:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 6px; }
 @media screen and (max-width: 899px) { .reel button { width: 56px; height: 56px; margin: -28px 0 0 -28px; } .reel svg { width: 26px; height: 26px; } }
+
+/* A closer look at a picture, on phones (inspect.js). */
+.inspect { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0b0c0e; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.inspect:focus { outline: none; }
+.inspect[open] { animation: inspect .22s; }
+@keyframes inspect { from { background: transparent; } }
+.inspect::backdrop { background: none; }
+.inspect > :is(img, video) { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; object-fit: fill; }
+.inspect button { border: 0; margin: 0; color: #fff; background: none; font: 500 16px/1 var(--face); letter-spacing: -.01em; cursor: pointer; }
+.inspect .shut { position: absolute; right: 12px; top: 12px; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: rgb(11 12 14 / .82); }
+.inspect .shut svg { display: block; width: 22px; height: 22px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
+.inspect .sides { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; padding: 4px; border-radius: 28px; background: rgb(11 12 14 / .82); }
+.inspect .sides:empty { display: none; }
+.inspect .sides button { min-width: 92px; height: 44px; border-radius: 22px; }
+.inspect .sides button[aria-pressed="true"] { background: #fff; color: #0b0c0e; }
+.inspect button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.widen { display: none; }
+@media screen and (max-width: 899px) {
+  .widen { position: relative; display: inline-block; width: 15px; height: 15px; margin: 0 0 0 8px; padding: 0; border: 0; background: none; color: inherit; vertical-align: -2px; cursor: pointer; }
+  .widen::after { content: ""; position: absolute; inset: -15px; }
+  .widen svg { display: block; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .saying .widen { flex: none; pointer-events: auto; }
+}
+@media print { .widen, .inspect { display: none !important; } }
+@media screen and (min-width: 700px) { .resume .journey p > a { white-space: nowrap; } }

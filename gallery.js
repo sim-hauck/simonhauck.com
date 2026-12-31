@@ -112,7 +112,7 @@
   // Every picture in the open project, small, inside the glass: down the side when the
   // lens is wide, and below when it's tall. Under them, or in the strip below the
   // glass, a line that says what you're looking at.
-  const line = document.createElement('p'); line.className = 'saying'; main.after(line);
+  const line = document.createElement('p'); line.className = 'saying'; const words = document.createElement('span'); line.append(words, widen(() => look())); main.after(line);
   // Under a moving picture, how far through it is; drag it to look for a moment. Over
   // it, while it's stopped, the pause sign, which sets it going again.
   const reel = document.createElement('div'), seek = document.createElement('input'), halt = document.createElement('button'); reel.className = 'reel'; reel.append(halt, seek); line.before(reel);
@@ -268,7 +268,7 @@
     const there = clamp(into * 2.5 - 1.5), rail = rails[open], see = there * there; rail.nav.style.opacity = line.style.opacity = see; rail.nav.style.visibility = line.style.visibility = see ? 'visible' : 'hidden';
     const film = !flight && !other && see > .9 && now.pic === rolling && reeled(); reel.classList.toggle('on', !!film);
     if (film) { const at = `left:${(vw - w) / 2 + V.mid[0] - film.w / 2}px;top:${cy - h / 2 + V.mid[1] - now.at - film.h / 2}px;width:${film.w}px;height:${film.h}px`; if (reel.dataset.at !== at) reel.style.cssText = reel.dataset.at = at; }
-    if (line.textContent !== shots[now.pic].dataset.say) line.textContent = shots[now.pic].dataset.say;
+    if (words.textContent !== shots[now.pic].dataset.say) words.textContent = shots[now.pic].dataset.say;
     if (V.told !== now.pic) { V.told = now.pic; rail.own.forEach((p, k) => pics[now.pic] === p ? rail.nav.children[k].setAttribute('aria-current', 'true') : rail.nav.children[k].removeAttribute('aria-current')); }
     if (!flight) { const settled = up > .98 && part < .02; if (settled) sharpen(now.pic); roll(settled ? now.pic : other && part >= .02 || up < .9 ? -1 : rolling); }
     told(flight ? flight.goal : up > .5, stops.indexOf(now)); layer.style.visibility = up > .02 ? 'hidden' : '';
@@ -377,13 +377,19 @@
     if (Math.abs(x) > V.w / 2 || Math.abs(y) > V.h / 2) return -1;
     return Math.abs(x + V.w / 2 - V.mid[0]) <= p.w / 2 && Math.abs(y + V.h / 2 - V.mid[1] + s.at) <= p.h / 2 && x + V.w / 2 < V.view[2] && y + V.h / 2 < V.view[3] ? s.pic : null;
   }
+  // On a phone, the picture up close (inspect.js), from where it was tapped.
+  function look(e) {
+    const s = stops[Math.round(V.pos)], p = pics[s.pic], left = (V.vw - V.w) / 2 + V.mid[0] - p.w / 2, top = V.ly - V.h / 2 + V.mid[1] - s.at - p.h / 2, v = p.clip?.src && p.clip, at = e ? [(e.clientX - left) / p.w, (e.clientY - top) / p.h] : [.5, clamp((p.h / 2 + s.at) / p.h)];
+    if (v) { p.held = true; v.pause(); timed(p); }
+    inspect([v ? { video: v.src, at: v.currentTime, w: p.w, h: p.h, alt: p.img.alt } : { src: p.img.dataset.full, near: p.img.currentSrc || p.img.src, w: +p.img.getAttribute('width'), h: +p.img.getAttribute('height'), alt: p.img.alt }], 0, { left, top, width: p.w }, ...at);
+  }
   const here = () => V.up > .9 ? stops[Math.round(V.pos)].pic : null;
   Promise.all([document.fonts.ready, ...covers.map((b, k) => { const i = art[k] = new Image(); i.src = b.dataset.src; return i.decode().catch(() => { art[k] = null; }); })]).then(async () => {
     history.scrollRestoration = 'manual'; scrollTo(0, 0); // a visit starts at the cards
     document.body.classList.add('glass'); measure(); if (!lamp) light(1, 560);
     addEventListener('scroll', wake, { passive: true }); addEventListener('wheel', push, { passive: false }); addEventListener('keydown', press);
     covers.forEach((b, k) => { b.onclick = () => unfold(k); b.onpointerenter = () => load(pics.find(p => p.of === k)); });
-    main.addEventListener('click', e => { if (flying) return; const i = under(e); if (i === -1) fly(-1); else if (i !== null) hold(pics[i]); });
+    main.addEventListener('click', e => { if (flying) return; const i = under(e); if (i === -1) fly(-1); else if (i !== null && !hold(pics[i]) && V.snug) look(e); });
     main.addEventListener('pointermove', e => { main.style.cursor = under(e) === -1 ? 'zoom-out' : 'default'; });
     let w = innerWidth, h = innerHeight, timer;
     // When the address bar slides away the glass grows into the room it leaves, once
