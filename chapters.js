@@ -111,7 +111,14 @@
   // Putting the glass down is one movement: the bend follows how high the glass is,
   // so it builds, eases away and is flat the moment the glass touches.
   const near = t => t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0;
-  const zoom = (to, time = 900) => { if (busy || !V) return; settle(); pager.set(!!to, now, titles); const from = rise; run(time, t => { window.slip?.(to ? near(t) : t < .7); rise = t === 1 ? to : mix(from, to, ease(t)); draw(); }, () => { told(); lifted?.(); }); };
+  const zoom = (to, time = 900) => { if (busy || !V) return; settle(); pager.set(!!to, now, titles); const from = rise; run(time, t => { window.slip?.(!to ? t < .7 : from > .1 ? t < 1 && loosely() : near(t)); rise = t === 1 ? to : mix(from, to, ease(t)); draw(); }, () => { told(); lifted?.(); }); };
+  // Pulled down by its top edge, the lens keeps under the finger (legend.js).
+  const loosely = () => .5 * clamp((1 - rise) * 1.5);
+  window.pull({
+    top: () => V && !busy && rise === 1 ? V.y : -1, start: () => { busy = true; settle(); },
+    move: d => { rise = 1 - Math.sqrt(clamp(d / (V.vh + 14 - V.y))); window.slip?.(loosely()); draw(); },
+    end: out => { busy = false; zoom(out ? 0 : 1, out ? 600 : 380); }
+  });
   let lifted = null;
   window.lift = () => busy || !V || !rise ? new Promise(r => setTimeout(r, 380)) : new Promise(r => { lifted = r; zoom(0, 560); }).then(() => { lifted = null; });
   window.lower = () => { if (rise < 1) zoom(1); };

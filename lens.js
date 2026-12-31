@@ -219,7 +219,7 @@
     // The sheet starts centred, then pans until the slide is under the glass.
     const pan = V.pan = flight ? flight.pan : [0, 1].map(k => mix(([V.across, V.down][k] - 1) / 2, mix(a[k], b[k], pos % 1), go));
     // The glass comes up at life size, and the picture swells as it settles.
-    const mag = full ** (ease(rise) * (1 - (flight ? flight.dip : 0))), ly = cy + (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / mag;
+    const mag = full ** (ease(rise) * (1 - (flight ? flight.dip : 0))), fall = (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / mag, off = V.off = !flight ? 0 : flight.pull === undefined ? flight.off ?? 0 : flight.pull - fall, ly = cy + fall + off;
     const seen = clamp(rise * 5 - 2), now = flight ? flight.to : Math.round(pos);
     V.rise = rise; V.pos = pos;
     // How many cards are off the stack. Once you've moved on, it's whole again.
@@ -246,23 +246,33 @@
   const light = (to, time, start = performance.now(), from = lamp) => new Promise(done => requestAnimationFrame(function step(now) { const t = clamp((now - start) / time); lamp = mix(from, to, ease(t)); if (!flying) draw(shown ?? scrollY / V.vh); if (t < 1) requestAnimationFrame(step); else done(); }));
   window.lift = () => { if (!V || flying) return new Promise(r => setTimeout(r, 380)); going = -1; const up = V.rise > .5; if (up) fly(-1, 560); return Promise.all([light(0, up ? 460 : 400), up && new Promise(r => setTimeout(r, 580))]); };
   window.lower = () => { flying = false; going = 1; light(1, 500); };
-  function fly(to, lifting) {
+  function fly(to, lifting, back) {
     if (flying) return;
     const out = to < 0, land = () => { flying = false; glint = 0; scrollTo({ top: out ? 0 : links[to].parentNode.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); wake(); };
     const down = !out && V.rise < .1; if (still.matches) return land();
-    const { rise, pan, pos } = V, end = out ? [(V.across - 1) / 2, (V.down - 1) / 2] : spot(to), goal = out ? 0 : 1, next = out ? Math.round(pos) : to;
+    const { rise, pan, pos, off } = V, end = out ? [(V.across - 1) / 2, (V.down - 1) / 2] : spot(to), goal = out ? 0 : 1, next = out ? Math.round(pos) : to;
     const far = Math.hypot(end[0] - pan[0], end[1] - pan[1]), across = rise > .9 && !out, begin = rise < .1 ? next : pos, from = Math.round(begin), home = !out && card[to] === card[PILE], // coming back to the stack finds it as it was left, already on that card
-      dealt = home && across && card[Math.round(pos)] !== card[PILE] ? to - PILE : V.deal, deal = out ? 0 : home ? to - PILE : dealt, time = lifting ?? (across ? 640 + Math.min(far, 3) * 70 : 900);
+      dealt = home && across && card[Math.round(pos)] !== card[PILE] ? to - PILE : V.deal, deal = out ? 0 : home ? to - PILE : dealt, time = lifting ?? (back ? 380 : across ? 640 + Math.min(far, 3) * 70 : 900);
     const stay = across && within(pos) && within(to); flying = true; reseed(out || rise < .1); const start = performance.now(); let then = start;
     requestAnimationFrame(function step(now) {
-      const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 && !stay ? .6 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < begin ? -1 : 1);
+      const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else if (back) { swell *= 1 - r; slip(0, Math.max(0, now - then)); } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 && !stay ? .6 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < begin ? -1 : 1);
       if (t === 1 && !lifting) return land();
       // Line the slide up first and then close in; on the way out, the reverse.
       const slide = across ? r : out ? 1 - ease(clamp((1 - r) * 1.6)) : ease(clamp(r * 1.6)), arc = Math.sin(t * Math.PI);
-      draw(0, { up: !out, from, part: r, deal: mix(dealt, deal, r), rise: mix(rise, goal, r), pan: [0, 1].map(k => mix(pan[k], end[k], slide)), pos: mix(begin, next, r), to: next, dip: across ? arc * clamp((far - 1) * 1.4, 0, .8) : 0 });
+      draw(0, { up: !out, off: off * (1 - r), from, part: r, deal: mix(dealt, deal, r), rise: mix(rise, goal, r), pan: [0, 1].map(k => mix(pan[k], end[k], slide)), pos: mix(begin, next, r), to: next, dip: across ? arc * clamp((far - 1) * 1.4, 0, .8) : 0 });
       if (t < 1) requestAnimationFrame(step);
     });
   }
+  // Pulled down by its top edge, the lens keeps under the finger (legend.js). off is how
+  // far that is from where it would be on its own way out.
+  window.pull({
+    top: () => V && !flying && V.rise > .98 ? V.cy - V.h / 2 : -1, start: () => { flying = true; reseed(true); },
+    move: d => {
+      const at = Math.round(V.pos), rise = 1 - Math.sqrt(clamp(d / (V.deep + 14 + V.h / 2 - V.cy))); if (!still.matches) { swell = .5 * clamp((1 - rise) * 1.5); slipped = swell * loose; }
+      draw(0, { up: true, from: at, to: at, part: 0, deal: clamp(at - PILE, 0, DEEP - 1) * (at < PILE + DEEP), rise, pan: spot(at), pos: at, dip: 0, pull: d });
+    },
+    end: out => { flying = false; fly(out ? -1 : Math.round(V.pos), undefined, !out); }
+  });
   function tick(now) {
     if (flying) { ticking = false; return; }
     const to = scrollY / V.vh, dt = Math.min(Math.max(0, now - last), 100); last = now;

@@ -113,6 +113,12 @@
   // lens is wide, and below when it's tall. Under them, or in the strip below the
   // glass, a line that says what you're looking at.
   const line = document.createElement('p'); line.className = 'saying'; main.after(line);
+  // Under a moving picture, how far through it is; drag it to look for a moment. Over
+  // it, while it's stopped, the pause sign, which sets it going again.
+  const reel = document.createElement('div'), seek = document.createElement('input'), halt = document.createElement('button'); reel.className = 'reel'; reel.append(halt, seek); line.before(reel);
+  Object.assign(seek, { type: 'range', min: 0, max: 1, step: .001, value: 0 }); seek.setAttribute('aria-label', 'Place in the video');
+  halt.type = 'button'; halt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+  const timed = p => { const v = p.clip, at = v.duration ? v.currentTime / v.duration : 0; seek.value = at; seek.style.setProperty('--at', at * 100 + '%'); reel.classList.toggle('held', !!p.held); halt.setAttribute('aria-label', p.held ? 'Play the video' : 'Pause the video'); };
   const rails = names.map((n, k) => {
     const nav = document.createElement('nav'), own = pics.filter(p => p.of === k); nav.className = 'rail'; nav.setAttribute('aria-label', n + ', all pictures'); nav.style.visibility = 'hidden';
     nav.append(...own.map(p => { const b = document.createElement('button'), i = document.createElement('img'); b.type = 'button'; b.setAttribute('aria-label', p.el.dataset.say); i.alt = ''; b.classList.toggle('long', p.long); i.decoding = 'async'; i.loading = 'lazy'; i.src = p.img.getAttribute('src'); b.append(i); b.onclick = () => { const at = pics.indexOf(p); if (stops[Math.round(V.pos)].pic !== at) fly(stops.findIndex(s => s.pic === at)); }; return b; }));
@@ -152,13 +158,17 @@
     if (!p.clip) { const v = p.clip = document.createElement('video'); v.muted = v.loop = v.playsInline = true; p.held = false; fetch(src).then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); v.currentTime = +p.img.dataset.at; if (rolling === i) { rolling = -1; roll(i); } }, () => {}); return; }
     if (!p.clip.src) return;
     const v = p.clip, next = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(show) : requestAnimationFrame(show);
-    function show() { if (rolling !== i || v.paused) { p.waiting = false; return; } if (v.readyState > 1) { frame(p); if (!ticking && !flying) draw(shown); } next(); }
+    function show() { if (rolling !== i || v.paused) { p.waiting = false; return; } if (v.readyState > 1) { frame(p); timed(p); if (!ticking && !flying) draw(shown); } next(); }
     if (!resume && 'again' in p.img.dataset) { v.currentTime = +p.img.dataset.at; p.held = false; } // its opening is the best part, so it runs from the top each time
     if (!p.held) v.play().catch(() => {});
+    timed(p);
     if (!p.waiting) { p.waiting = true; v.paused ? p.waiting = false : next(); }
   }
   // A click on a moving picture stops it, and another sets it going again.
-  function hold(p) { if (!p.clip) return false; p.held = !p.clip.paused; if (p.held) p.clip.pause(); else { const i = rolling; rolling = -1; roll(i, true); } return true; }
+  function hold(p) { if (!p.clip) return false; p.held = !p.clip.paused; if (p.held) p.clip.pause(); else { const i = rolling; rolling = -1; roll(i, true); } timed(p); return true; }
+  const reeled = () => pics[rolling]?.clip?.src ? pics[rolling] : null;
+  halt.onclick = () => { const p = reeled(); if (p) hold(p); };
+  seek.oninput = () => { const p = reeled(), v = p?.clip; if (!v?.duration) return; v.onseeked ??= () => { if (v.paused && rolling === pics.indexOf(p)) { frame(p); if (!ticking && !flying) draw(shown); } }; v.currentTime = Math.min(seek.value * v.duration, v.duration - .05); seek.style.setProperty('--at', seek.value * 100 + '%'); };
 
   let V, open = 0, stops = [], shown = null, ticking = false, last = 0, glint = 0, flying = false;
   function measure() {
@@ -251,11 +261,13 @@
   function draw(s, flight) {
     const { vw, vh, dpr, w, h } = V, up = V.up = flight ? flight.up : clamp(s / V.lead), rise = clamp(up / .62), into = ease(clamp((up - .56) / .44)), cy = V.cy = vh / 2 + V.bar, go = ease(rise), pos = flight ? flight.pos : place(s);
     const a = stops[flight ? flight.from : Math.floor(pos)], b = stops[flight ? flight.to : Math.min(stops.length - 1, Math.ceil(pos))], part = flight ? flight.part : pos % 1, other = a.pic !== b.pic;
-    const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, slide = going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1), ly = V.ly = cy + (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / zoom;
+    const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, slide = going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1), fall = (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / zoom, off = V.off = !flight ? 0 : flight.pull === undefined ? flight.off ?? 0 : flight.pull - fall, ly = V.ly = cy + fall + off;
     V.up = up; V.pos = pos;
     const now = stops[flight ? flight.to : Math.round(pos)], shownBar = clamp(up * 5 - 3.4), bar = bars[open];
     bar.nav.style.opacity = shownBar; bar.nav.style.visibility = shownBar ? 'visible' : 'hidden'; bar.mark(now.pic);
     const there = clamp(into * 2.5 - 1.5), rail = rails[open], see = there * there; rail.nav.style.opacity = line.style.opacity = see; rail.nav.style.visibility = line.style.visibility = see ? 'visible' : 'hidden';
+    const film = !flight && !other && see > .9 && now.pic === rolling && reeled(); reel.classList.toggle('on', !!film);
+    if (film) { const at = `left:${(vw - w) / 2 + V.mid[0] - film.w / 2}px;top:${cy - h / 2 + V.mid[1] - now.at - film.h / 2}px;width:${film.w}px;height:${film.h}px`; if (reel.dataset.at !== at) reel.style.cssText = reel.dataset.at = at; }
     if (line.textContent !== shots[now.pic].dataset.say) line.textContent = shots[now.pic].dataset.say;
     if (V.told !== now.pic) { V.told = now.pic; rail.own.forEach((p, k) => pics[now.pic] === p ? rail.nav.children[k].setAttribute('aria-current', 'true') : rail.nav.children[k].removeAttribute('aria-current')); }
     if (!flight) { const settled = up > .98 && part < .02; if (settled) sharpen(now.pic); roll(settled ? now.pic : other && part >= .02 || up < .9 ? -1 : rolling); }
@@ -288,18 +300,18 @@
   const light = (to, time, start = performance.now(), from = lamp) => new Promise(done => requestAnimationFrame(function step(now) { const t = clamp((now - start) / time); lamp = mix(from, to, ease(t)); if (!flying) draw(shown ?? scrollY / V.vh); if (t < 1) requestAnimationFrame(step); else done(); }));
   window.lift = () => { if (!V || flying) return new Promise(r => setTimeout(r, 380)); going = -1; const up = V.up > .5; if (up) fly(-1, 600); return Promise.all([light(0, up ? 480 : 400), up && new Promise(r => setTimeout(r, 620))]); };
   window.lower = () => { flying = false; going = 1; light(1, 500); };
-  function fly(to, lifting) {
+  function fly(to, lifting, back) {
     if (flying || !V) return;
     const out = to < 0, land = () => { flying = false; glint = 0; scrollTo({ top: out ? 0 : stops[to].el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); wake(); };
     const down = !out && V.up < .1; if (still.matches) return land();
-    const { up, pos } = V, from = up > .1 ? Math.round(pos) : to, next = out ? from : to, goal = out ? 0 : 1, across = up > .9 && !out;
-    const time = lifting ?? (across ? 860 : 1300), start = performance.now(); let then = start;
+    const { up, pos, off } = V, from = up > .1 ? Math.round(pos) : to, next = out ? from : to, goal = out ? 0 : 1, across = up > .9 && !out;
+    const time = lifting ?? (back ? 380 : across ? 860 : 1300), start = performance.now(); let then = start;
     flying = true; reseed(out || up < .1); roll(-1);
     requestAnimationFrame(function step(now) {
-      const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 ? out ? .6 : .2 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < from ? -1 : 1);
+      const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else if (back) { swell *= 1 - r; slip(0, Math.max(0, now - then)); } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 ? out ? .6 : .2 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < from ? -1 : 1);
       if (t === 1 && !lifting) return land();
       const u = mix(up, goal, r);
-      draw(0, { from, to: next, goal: !out, part: from === next ? 0 : r, pos: mix(from, next, r), up: u, pan: ease(clamp(u * 2)) });
+      draw(0, { from, to: next, off: off * (1 - r), goal: !out, part: from === next ? 0 : r, pos: mix(from, next, r), up: u, pan: ease(clamp(u * 2)) });
       if (t < 1) requestAnimationFrame(step);
     });
   }
@@ -309,6 +321,16 @@
     const own = pics.filter(p => p.of === k), ready = load(own[0]); own.forEach(load);
     await Promise.race([ready, new Promise(r => setTimeout(r, 1500))]); if (open === k && V.up < .1) fly(0);
   }
+  // Pulled down by its top edge, the lens keeps under the finger (legend.js). off is how
+  // far that is from where it would be on its own way out.
+  window.pull({
+    top: () => V && !flying && V.up > .98 ? V.cy - V.h / 2 : -1, start: () => { flying = true; reseed(true); roll(-1); },
+    move: d => {
+      const at = Math.round(V.pos), up = 1 - Math.sqrt(clamp(d / (V.deep + 14 + V.h / 2 - V.cy))); if (!still.matches) { swell = .5 * clamp((1 - up) * 1.5); slipped = swell * loose; }
+      draw(0, { from: at, to: at, goal: true, part: 0, pos: at, up, pan: ease(clamp(up * 2)), pull: d });
+    },
+    end: out => { flying = false; fly(out ? -1 : Math.round(V.pos), undefined, !out); }
+  });
   function tick(now) {
     if (flying) { ticking = false; return; }
     const to = scrollY / V.vh, dt = Math.min(Math.max(0, now - last), 100); last = now;
@@ -327,7 +349,7 @@
   // On a phone a swipe to either side does the same as one up or down. Up and down
   // is the page's own scroll. Swipes from the very edge belong to the browser.
   let from = null;
-  addEventListener('touchstart', e => { const t = e.touches[0]; from = e.touches.length > 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || e.target.closest('.top, .legend, .pager, .rail') ? null : [t.clientX, t.clientY]; }, { passive: true });
+  addEventListener('touchstart', e => { const t = e.touches[0]; from = e.touches.length > 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || e.target.closest('.top, .legend, .pager, .rail, input') ? null : [t.clientX, t.clientY]; }, { passive: true });
   addEventListener('touchend', e => { if (!from || flying || !V) return; const t = e.changedTouches[0], x = from[0] - t.clientX, y = from[1] - t.clientY; from = null; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y) * 1.4) step(Math.sign(x)); }, { passive: true });
   let sum = 0, armed = true, heard = 0, low = 0, before = 0;
   function push(e) {
@@ -342,7 +364,7 @@
     armed = false; low = size; step(Math.sign(sum));
   }
   function press(e) {
-    if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.menu[open]') || e.key === ' ' && e.target.closest('button, summary')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.menu[open]') || e.key === ' ' && e.target.closest('button, summary') || e.target === seek && e.key.startsWith('Arrow')) return;
     if (e.key === 'Escape') { if (V.up > .9) fly(-1); return; }
     const way = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key], end = { Home: -1, End: stops.length - 1 }[e.key];
     if (way === undefined && end === undefined) return;

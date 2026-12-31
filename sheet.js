@@ -113,10 +113,17 @@
     if (still.matches) { rise = to; pager?.set(!!to, here, titles); return draw(at); }
     flying = true; pager?.set(!!to, here, titles);
     requestAnimationFrame(function step(now) {
-      const t = clamp((now - start) / time); window.slip?.(card ? t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0 : t < .7); rise = t === 1 ? to : mix(from, to, ease(t)); draw(at);
+      const t = clamp((now - start) / time); window.slip?.(!card ? t < .7 : from > .1 ? t < 1 && loosely() : t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0); rise = t === 1 ? to : mix(from, to, ease(t)); draw(at);
       if (t < 1) requestAnimationFrame(step); else { flying = false; if (rise === 1) together(); lifted?.(); dispatchEvent(new Event('scroll')); } // the menu label reads the page where it landed
     });
   }
+  // Pulled down by its top edge, the lens keeps under the finger (legend.js).
+  const loosely = () => .5 * clamp((1 - rise) * 1.5); let grip = null;
+  window.pull({
+    top: () => V && !flying && rise === 1 ? V.y : -1, start: () => { settle(); grip = middle(); flying = true; },
+    move: d => { rise = 1 - Math.sqrt(clamp(d / (V.vh + 14 - V.y))); window.slip?.(loosely()); draw(grip); },
+    end: out => { flying = false; fly(out ? null : true, out ? 600 : 380); }
+  });
   let lifted = null;
   window.lift = () => flying || !V || !rise ? new Promise(r => setTimeout(r, 380)) : new Promise(r => { lifted = r; fly(null, 560); }).then(() => { lifted = null; });
   window.lower = () => { if (rise < 1) fly(true); };

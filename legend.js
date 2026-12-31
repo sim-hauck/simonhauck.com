@@ -51,3 +51,31 @@ window.tools = (label, { step, zoom, all, beyond }) => {
   };
   return { nav, set };
 };
+// Hold the top of the lens and pull it down: it comes away under your finger, and the
+// page zooms out with it. Let go early and it settles back. It only starts from the
+// lens's top edge, so it never gets in the way of scrolling or swiping.
+window.pull = ({ top, start, move, end }) => {
+  let at = null, held = false, d = 0, pace = 0, last = 0;
+  const away = out => { held = false; at = null; end(out); };
+  addEventListener('touchstart', e => {
+    if (held) return away(false);
+    const t = e.touches[0], y = e.touches.length > 1 || document.querySelector('.menu[open], .legend.open') || e.target.closest('input, .grip') ? -1 : top();
+    at = y > 0 && t.clientY > y - 26 && t.clientY < y + 44 ? { x: t.clientX, y: t.clientY } : null;
+    if (at) e.target.style.webkitUserSelect = 'none'; // holding still a moment would pick up the text instead
+  }, { passive: true, capture: true });
+  addEventListener('touchmove', e => {
+    if (!at) return; const t = e.touches[0];
+    if (!held) {
+      const x = Math.abs(t.clientX - at.x), y = t.clientY - at.y; if (x < 4 && Math.abs(y) < 4) return;
+      if (y <= x || !e.cancelable) { at = null; return; }
+      const from = at; dispatchEvent(new Event('touchcancel')); at = from; held = true; at.y = t.clientY; d = pace = 0; last = performance.now(); start();
+    }
+    e.preventDefault(); e.stopImmediatePropagation();
+    const now = performance.now(), to = Math.max(0, t.clientY - at.y); pace += ((to - d) / Math.max(1, now - last) - pace) * .5; d = to; last = now; move(d);
+  }, { passive: false, capture: true });
+  addEventListener('touchend', e => {
+    if (!held) { at = null; return; } e.preventDefault(); e.stopImmediatePropagation();
+    away(d > innerHeight * .14 || d > 28 && pace > .45 && performance.now() - last < 80);
+  }, { passive: false, capture: true });
+  addEventListener('touchcancel', () => { if (held) away(false); at = null; }, true);
+};

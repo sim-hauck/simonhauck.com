@@ -2408,3 +2408,19 @@ html::-webkit-scrollbar { display: none; }
 /* Paragraphs break like ordinary text; the last two words are tied together in the page. */
 @media screen { .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open) > div > p { text-wrap: wrap !important; } }
 @media screen and (min-width: 900px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body .frame.sketch > .say > p { text-wrap: wrap !important; } }
+
+/* Videos in the gallery: a line underneath for how far along it is, and the pause sign
+   over the picture while it's stopped. */
+.reel { position: fixed; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+.reel.on { opacity: 1; visibility: visible; transition: opacity .2s; }
+.reel button { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; padding: 0; border: 0; border-radius: 50%; background: rgb(11 12 14 / .74); color: #fff; opacity: 0; cursor: pointer; pointer-events: none; transition: opacity .16s; }
+.reel.held button { opacity: 1; pointer-events: auto; }
+.reel button:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 3px; }
+.reel svg { display: block; width: 34px; height: 34px; margin: auto; fill: none; stroke: currentColor; stroke-width: 3.6; }
+.reel input { position: absolute; left: 0; top: calc(100% + 2px); width: 100%; height: 26px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: pointer; pointer-events: auto; touch-action: none; }
+.reel input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--at, 0%), rgb(255 255 255 / .26) 0); }
+.reel input::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--at, 0%), rgb(255 255 255 / .26) 0); }
+.reel input::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4px; border: 0; border-radius: 50%; background: #fff; }
+.reel input::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: #fff; }
+.reel input:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 6px; }
+@media screen and (max-width: 899px) { .reel button { width: 56px; height: 56px; margin: -28px 0 0 -28px; } .reel svg { width: 26px; height: 26px; } }
