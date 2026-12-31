@@ -2323,3 +2323,88 @@ html::-webkit-scrollbar { display: none; }
   :is(.case, .glass) .legend.legend li > *:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 }
 @media (prefers-reduced-motion: reduce) { .legend.legend.open ul { animation: none !important; } }
+
+/* THE GRID. On a computer every case study section sits on these twelve columns, with one
+   gutter and one set of spaces. Nothing below sets its own widths; it only picks columns.
+   Text takes 1 to 5, its figure 7 to 12, rows of parts split the twelve evenly, and
+   pictures that stand alone take the middle eight. Later rules should pick columns too. */
+@media screen and (min-width: 900px) {
+  .case.case:not(.resume):not(#a#b#c#d) { --gut: clamp(28px, 2.7vw, 52px); --twelve: repeat(12, minmax(0, 1fr)); --pad: clamp(60px, 11.5svh, 120px); --group: clamp(52px, 9svh, 96px); --head: clamp(36px, min(3.4vw, 6.2svh), 62px); }
+  .case:not(.resume):not(#a#b#c#d) .body > section > :is(.plate, .frame):not(.meme),
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open),
+  .case:not(.resume):not(#a#b#c#d) .body :is(.outline, .bits, .wins, .shots:has(> figure)) { display: grid !important; grid-template-columns: var(--twelve) !important; column-gap: var(--gut) !important; justify-content: stretch !important; }
+  .case:not(.resume):not(#a#b#c#d) .body :is(.beat:not(.open), .outline, .bits, .wins, .shots:has(> figure)) { width: auto; max-width: none !important; margin-inline: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > :is(.plate, .frame) > * { grid-column: 1 / -1 !important; }
+
+  /* A story and its figure. */
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open) { grid-template-rows: auto 1fr !important; row-gap: var(--l) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open) > h2 { grid-area: 1 / 1 / 2 / 6 !important; text-wrap: balance; font-size: var(--head) !important; line-height: 1.04 !important; margin: calc((.52 - var(--cap)) * -1em) 0 0 !important; max-width: none; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open) > div { grid-area: 2 / 1 / 3 / 6 !important; display: block !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat > .side { grid-area: 1 / 7 / 3 / -1 !important; width: 100% !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .beat > .side > .art { left: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate:not(.many, .intro):has(> .art, > .say):has(> .beat) > .beat { grid-area: 1 / 1 / span 3 / 6 !important; grid-template-columns: minmax(0, 1fr) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate:not(.many, .intro):has(> .art, > .say):has(> .beat) > .beat > :is(h2, div) { grid-column: 1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate:not(.many, .intro):has(> .beat) > :is(.art, .say) { grid-column: 7 / -1 !important; }
+
+  /* Two sizes of reading: the story, and a short lead. */
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open) > div > p { font-size: calc(var(--t-read) * 1.06) !important; line-height: calc(var(--l) * 1.08) !important; letter-spacing: -.005em !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat.few-words > div > p { font-size: calc(var(--t-read) * 1.36) !important; line-height: calc(var(--l) * 1.26) !important; letter-spacing: -.015em !important; }
+
+  /* Headings that stand over a row. */
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.many > .say:not(.title, .pane) { grid-column: 1 / 10 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.many > .say:not(.title, .pane) > p:not(.sub) { font-size: var(--head) !important; line-height: 1.06 !important; max-width: 17em !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.many > .say.title { margin-bottom: calc(var(--group) * -.42) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.many > .say.pane { grid-column: 1 / 8 !important; }
+
+  /* Rows of parts: two, three, four or six across. */
+  .case:not(.resume):not(#a#b#c#d) .body .bits { row-gap: var(--group) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits > li { grid-column: span 4 !important; grid-row: auto !important; }
+  .case:not(.resume):not(#a#b#c#d) .body :is(.bits[data-n="4"] > li, .outline > div) { grid-column: span 3 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits[data-n="2"] > li { grid-column: span 6 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.steps > li { grid-column: span 2 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.row:not(.steps) > li { padding-right: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.row:not(.steps) > li > .art { width: min(100%, 212px) !important; max-width: none !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.row > li > :is(h3, p) { max-width: 21em !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.row[data-n="2"] > li { display: grid; grid-template: auto 1fr / repeat(2, minmax(0, 1fr)) !important; column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.many:has(> .wins) > .say { grid-column: 1 / -1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .wins { row-gap: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .wins > li { grid-column: span 4 !important; padding: 0 !important; margin: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .asks > li { grid-template-columns: var(--twelve) !important; column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .asks > li > :is(h3, p) { grid-column: 1 / 7 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .asks > li > .art { grid-column: 7 / -1 !important; }
+
+  /* A statement and its figure. */
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.deep:not(.many, .intro):not(:has(> .beat)) { grid-template-rows: auto !important; align-content: center !important; align-items: center !important; justify-items: stretch !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.deep:not(.many, .intro):not(:has(> .beat)) > .say { grid-area: 1 / 1 / 2 / 7 !important; align-self: center !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.deep:not(.many, .intro):not(:has(> .beat)) > .say > p { font-size: var(--head) !important; line-height: 1.1 !important; max-width: none !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.deep:not(.many, .intro):not(:has(> .beat)) > .art { grid-area: 1 / 7 / 2 / -1 !important; width: min(100%, calc(var(--lens) - 2 * var(--pad))) !important; justify-self: end !important; align-self: center !important; margin: 0 !important; }
+
+  .case:not(.resume):not(#a#b#c#d) .body > section > .plate.many:is(:has(> .wins), :has(> .halves)) { grid-template-rows: auto auto !important; row-gap: var(--group) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .frame.meme > .say > p { text-wrap: balance !important; }
+
+  /* Pictures that stand alone. */
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.themes > .shots { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: var(--group); }
+  .case:not(.resume):not(#a#b#c#d) .body .frame.themes > .shots > * { width: 100% !important; max-width: none !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .dial { grid-template-columns: var(--twelve) !important; column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .dial > :is(.rings, .say) { grid-column: 1 / 6 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .dial > .set { grid-column: 7 / -1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .handover .act .row { grid-template-columns: var(--twelve) !important; column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .handover .act .row > :first-child { grid-column: 1 / 5 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .handover .act .row > img { grid-column: 5 / -1 !important; width: 100%; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame:is(.compare, .wide, .themes, .phones, .wires, .roles, .parts) > :is(.shots, .slide, .say, .tabs, .panes) { grid-column: 3 / 11 !important; width: 100% !important; max-width: none !important; margin-inline: 0 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.notes > :is(.shots, .say) { grid-column: 1 / -1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.boards > .shots { grid-column: 2 / 12 !important; grid-template-columns: repeat(10, minmax(0, 1fr)) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.boards > .shots > figure { grid-column: span 5 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.wires > .shots, .case:not(.resume):not(#a#b#c#d) .body > section > .frame.roles > .shots { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.wires > .shots > figure { grid-column: span 1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.wires .tall { column-gap: var(--gut) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.phones .shots.three { width: 100% !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.phones .shots.three > figure { grid-column: span 1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.sketch:not(.meme) > .say { grid-column: 1 / 6 !important; grid-row: 1 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.sketch:not(.meme) > .shots { grid-column: 7 / 12 !important; grid-row: 1 !important; grid-template-columns: minmax(0, 1fr) !important; }
+  .case:not(.resume):not(#a#b#c#d) .body > section > .frame.sketch:not(.meme) > .shots > figure { grid-column: 1 !important; }
+}
+
+/* Paragraphs break like ordinary text; the last two words are tied together in the page. */
+@media screen { .case:not(.resume):not(#a#b#c#d) .body > section > * > .beat:not(.open) > div > p { text-wrap: wrap !important; } }
+@media screen and (min-width: 900px) { .case:not(.resume):not(#a#b#c#d):not(#e) .body .frame.sketch > .say > p { text-wrap: wrap !important; } }
