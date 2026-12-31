@@ -2142,7 +2142,7 @@ body.sheeted::after { box-shadow: none; }
   .case.case.case.case.case:not(.resume) .intro .beat.open p:not(#x):not(#y) { max-width: 21em; font: 500 clamp(29px, 7.9vw, 40px)/1.12 var(--face) !important; letter-spacing: -.03em !important; color: #fff; text-wrap: balance; }
   .case.case.case.case.case:not(.resume) .intro .outline:not(#x):not(#y) { display: grid; gap: 26px; margin-top: 44px; }
   .case.case.case.case.case:not(.resume) .intro .outline h2:not(#x):not(#y) { font: 500 18px/1.3 var(--face) !important; letter-spacing: -.01em !important; color: var(--ground); }
-  .case.case.case.case.case:not(.resume) .intro .outline p:not(#x):not(#y) { margin: 6px 0 0; max-width: 24em; font: 400 17px/1.42 var(--face); color: rgb(255 255 255 / .86); }
+  .case.case.case.case.case:not(.resume) .intro .outline p:not(#x):not(#y) { margin: 6px 0 0; max-width: 24em; font: 400 17px/1.42 var(--face); color: rgb(255 255 255 / .95); }
 }
 @media screen and (min-width: 600px) and (max-width: 899px) { .case.case.case.case.case:not(.resume) .intro .outline:not(#x):not(#y) { grid-template-columns: 1fr 1fr; gap: 36px 40px; } }
 @media screen and (min-width: 900px) {
@@ -2449,3 +2449,59 @@ html::-webkit-scrollbar { display: none; }
 }
 @media print { .widen, .inspect { display: none !important; } }
 @media screen and (min-width: 700px) { .resume .journey p > a { white-space: nowrap; } }
+
+/* The bar on a computer works like the one on a phone: the name of where you are, the
+   notches, then the zoom button. The name drops down the whole list, in the site's one
+   menu style. Nothing sits under the glass, so the glass has that room too. */
+@media screen and (min-width: 900px) {
+  .case.case.case:not(.shell), .home.home, .gallery.gallery.gallery:not(.shell) { --under: 16px; }
+  :root { --notch: min(36vw - 170px, 420px); }
+  .pager.pager { top: calc((var(--top) - 44px) / 2); bottom: auto; right: calc(var(--edge) + var(--links) + 2px); }
+  .glass:not(.gallery) .pager.pager { right: calc(var(--line) + var(--links) + 2px); }
+  .pager.pager button { width: 44px; height: 44px; }
+  .pager.pager button:not(:nth-child(2)), .pager.pager button span { display: none; }
+  .pager.pager svg { width: 21px; height: 21px; }
+  :is(.case, .glass) .legend.legend.legend { right: calc(var(--edge) + var(--links) + 54px); }
+  .home.glass .legend.legend.legend { right: calc(var(--line) + var(--links) + 54px); }
+  :is(.case, .glass) .legend.legend.legend ul { width: var(--notch); }
+  .legend.legend .now.now { width: auto; min-width: 130px; gap: 14px; pointer-events: auto; border-radius: 8px; }
+  .legend.legend .now:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .legend.legend.open .ticks { display: flex; gap: 6px; width: var(--notch); padding: 0 3px; box-sizing: border-box; }
+  .legend.legend.open .ticks i { flex: 1; width: auto; height: 10px; background: repeating-linear-gradient(120deg, #fff 0 1.5px, transparent 1.5px 4px); opacity: .5; }
+  .legend.legend.open .ticks i.on { background: #fff; opacity: 1; }
+  :is(.case, .glass) .legend.legend.legend.legend.open ul { display: grid; position: absolute; top: 46px; left: 0; right: auto; width: 216px; max-height: calc(100svh - var(--top) - 24px); overflow-y: auto; gap: 3px; padding: 3px; border-radius: 10px; background: #0b0c0e; justify-items: stretch; animation: unfold .18s var(--ease); transform-origin: 0 0; }
+  :is(.case, .glass) .legend.legend.legend.open li { display: block; width: auto; }
+  :is(.case, .glass) .legend.legend.legend.open li > * { --c: #f0568a; box-sizing: border-box; display: grid; grid-template-columns: 1fr 52px; align-items: center; width: 100%; height: auto; padding: 0 0 0 13px; border-radius: 7px; overflow: hidden; background: var(--grain, none), var(--c); color: #101114; font: 500 18px/42px var(--face); letter-spacing: -.02em; white-space: nowrap; }
+  :is(.case, .glass) .legend.legend.legend.open li > *::before { content: none; }
+  :is(.case, .glass) .legend.legend.legend.open li > *::after { content: ""; align-self: stretch; padding: 14px 12px; background: repeating-linear-gradient(120deg, var(--c) 0 1.5px, transparent 1.5px 5px) content-box, color-mix(in srgb, var(--c) 22%, #0b0a12); }
+  :is(.case, .glass) .legend.legend.legend.open li > :is([aria-current], :hover)::after { background: linear-gradient(var(--c) 0 0) content-box, color-mix(in srgb, var(--c) 22%, #0b0a12); }
+  :is(.case, .glass) .legend.legend.legend.open li span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+@media screen and (min-width: 900px) and (max-width: 999px) { :root { --notch: 100px; } }
+
+/* Real screens in a set: two across, or three, on the grid. One under another on a phone. */
+.screens img { position: relative; z-index: 5; display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+.deep .screens img { box-shadow: 0 0 0 1px rgb(255 255 255 / .09); }
+@media screen {
+  .case.case.case.case .body .bits.screens:not(#x) { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .case.case.case.case .body .bits.screens:not(#x) > li { display: block; }
+  .case.case.case.case .body .bits.screens:not(#x) h3 { margin-top: 16px !important; }
+}
+@media screen and (min-width: 900px) {
+  .case:not(.resume):not(#a#b#c#d) .body .bits.screens > li { grid-column: span 6 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.screens.three > li { grid-column: span 4 !important; }
+  .case:not(.resume):not(#a#b#c#d) .body .bits.screens > li > :is(h3, p) { max-width: 28em !important; }
+}
+
+/* A caption with the open mark after it fills its lines. Safari's prettier breaks count
+   the last word and the mark wrongly, and leave the lines short. */
+@media screen and (max-width: 899px) { .case.case.case.case.case:not(.resume) .body :is(p, figcaption):has(> span > .widen):not(#x):not(#y):not(#z) { text-wrap: wrap !important; } }
+
+/* The light behind the words is wide and even, with no bright spot in the middle, and
+   the edges darken only a little, so white text on black stays white all the way across. */
+@media screen {
+  .film.film { background: radial-gradient(farthest-corner, rgb(255 247 230 / 0.0130) 0%, rgb(255 247 230 / 0.0127) 10%, rgb(255 247 230 / 0.0120) 20%, rgb(255 247 230 / 0.0108) 30%, rgb(255 247 230 / 0.0092) 40%, rgb(255 247 230 / 0.0074) 50%, rgb(255 247 230 / 0.0056) 60%, rgb(255 247 230 / 0.0038) 70%, rgb(255 247 230 / 0.0022) 80%, rgb(255 247 230 / 0.0010) 90%, rgb(255 247 230 / 0.0003) 100%), radial-gradient(farthest-corner, rgb(0 0 0 / 0.0000) 0%, rgb(0 0 0 / 0.0000) 10%, rgb(0 0 0 / 0.0000) 20%, rgb(0 0 0 / 0.0000) 30%, rgb(0 0 0 / 0.0000) 40%, rgb(0 0 0 / 0.0026) 50%, rgb(0 0 0 / 0.0122) 60%, rgb(0 0 0 / 0.0249) 70%, rgb(0 0 0 / 0.0398) 80%, rgb(0 0 0 / 0.0566) 90%, rgb(0 0 0 / 0.0750) 100%); }
+  .shine .glow { opacity: .04; }
+  .case.case :is(.plate.deep, .plate.intro, .frame) .beat :is(div p, p + p), .case.case.case .intro .outline p { color: color-mix(in srgb, currentColor 95%, transparent); }
+  .case.case .plate.deep .bits h3 + p, .case.case .body .screens h3 + p { opacity: .95 !important; }
+}

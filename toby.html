@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0c0e">
-<link rel="stylesheet" href="style.css?v=e4b219">
+<link rel="stylesheet" href="style.css?v=f126a2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='5' y='1' width='7' height='14' fill='%232438f5'/%3E%3C/svg%3E">
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*.html"},"eagerness":"moderate"}]}</script>
 <script>(t=>t==='back_forward'||t==='navigate'&&document.referrer.startsWith(location.origin+'/'))(performance.getEntriesByType('navigation')[0]?.type)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.classList.add('came')</script>
@@ -108,14 +108,14 @@
 <p>Toby had grown one feature at a time for nine years, and it showed. The audit gave us a choice: keep adding features, or fix the ones people already used every day. We chose to fix them, and the audit became my plan for&nbsp;2.0.</p>
 <p>We were a small team of two to four, with a few others stopping by to help. Jad, our engineering lead, and I did most of the work. Summer, our lead designer, watched over my designs, and Summer and Yasmin were both very important in the early stages of the&nbsp;redesign.</p>
 </div>
-<figure class="side"><img decoding="async" src="img/toby/before.webp" srcset="img/toby/before-1200.webp 1200w, img/toby/before.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="The old Toby. Pink labels, buttons and icons sit along every side of the screen."><figcaption><span class="fig">Fig. 2.1</span> Toby before the redesign</figcaption></figure>
+<figure class="side"><img decoding="async" src="img/toby/audit.webp" srcset="img/toby/audit-1200.webp 1200w, img/toby/audit.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="A page from the audit. It says “We may want to consider a consolidation of settings”, with arrows to three separate settings buttons in the old Toby."><figcaption><span class="fig">Fig. 2.1</span> A page from my audit, pointing out the three places Toby kept its&nbsp;settings</figcaption></figure>
 </div>
 <div class="say title"><p>The biggest problems I&nbsp;found</p></div>
-<ul class="bits row" data-n="4" style="--n:4">
-<li><div class="art" data-scene="places" aria-hidden="true"></div><h3>Scattered settings</h3><p>Settings were split across three places, and the same screen could open at a different size depending on how you got&nbsp;there.</p></li>
-<li><div class="art" data-scene="menus" aria-hidden="true"></div><h3>Mismatched menus</h3><p>Menus and pop-ups had been built in several different ways, each with its own corners and backgrounds.</p></li>
-<li><div class="art" data-scene="keys" aria-hidden="true"></div><h3>Hidden shortcuts</h3><p>You could select several tabs at once with the keyboard, but nothing in Toby told you&nbsp;that.</p></li>
-<li><div class="art" data-scene="detour" aria-hidden="true"></div><h3>Slow saving</h3><p>There was no quick way to save a tab now and organize it&nbsp;later.</p></li>
+<ul class="bits screens">
+<li><img decoding="async" src="img/toby/old-space.webp" srcset="img/toby/old-space-1200.webp 1200w, img/toby/old-space.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="The old Toby with its space settings open, in a window titled “Add team members to Team Docs”."><h3>Scattered settings</h3><p><span class="fig">Fig. 2.2</span> Settings were split across three places, and the same screen could open at a different size depending on how you got&nbsp;there.</p></li>
+<li><img decoding="async" src="img/toby/audit-menu.webp" srcset="img/toby/audit-menu-1200.webp 1200w, img/toby/audit-menu.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="A page from the audit showing an old menu with square corners beside a rounded pop-up, with a note that the pop-up’s dropdown button can’t be clicked."><h3>Mismatched menus</h3><p><span class="fig">Fig. 2.3</span> Menus and pop-ups had been built in several different ways, each with its own corners and&nbsp;backgrounds.</p></li>
+<li><img decoding="async" src="img/toby/old-select.webp" srcset="img/toby/old-select-1200.webp 1200w, img/toby/old-select.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="The old Toby with two tabs ticked, and a small bar offering to move, open or delete them."><h3>Hidden shortcuts</h3><p><span class="fig">Fig. 2.4</span> You could select several tabs at once with the keyboard, but nothing in Toby told you&nbsp;that.</p></li>
+<li><img decoding="async" src="img/toby/old-save.webp" srcset="img/toby/old-save-1200.webp 1200w, img/toby/old-save.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="The old Toby asking for the title of a new, empty collection before any tabs can go into it."><h3>Slow saving</h3><p><span class="fig">Fig. 2.5</span> There was no quick way to save a tab now and organize it&nbsp;later.</p></li>
 </ul>
 </div>
 </section>
@@ -128,7 +128,7 @@
 <p>At first, the obvious answer was to build what people asked for. Colour-coding was the top request from paying customers, so I prototyped coloured collections, tested them in interviews, and they shipped that&nbsp;November.</p>
 <p>People liked it, but it didn’t explain why others were leaving. Fewer than 2% of the people who cancelled said a feature was missing. Then we analysed more than 1,200 survey responses to see what paying customers valued most about Toby. It was peace of&nbsp;mind.</p>
 </div>
-<figure class="side"><div class="art" data-scene="calm" role="img" aria-label="Two bars. Calm is almost twice as long as speed."><span class="tag l n" style="--x:0;--y:6">Calm</span><span class="tag l n" style="--x:0;--y:59">Speed</span></div><figcaption><span class="fig">Fig. 2.2</span> When paying customers described what Toby gave them, they talked about calm almost twice as often as speed.</figcaption></figure>
+<figure class="side"><div class="art" data-scene="calm" role="img" aria-label="Two bars. Calm is almost twice as long as speed."><span class="tag l n" style="--x:0;--y:6">Calm</span><span class="tag l n" style="--x:0;--y:59">Speed</span></div><figcaption><span class="fig">Fig. 2.6</span> When paying customers described what Toby gave them, they talked about calm almost twice as often as speed.</figcaption></figure>
 </div>
 </div>
 <blockquote class="said same"><p>Peace of mind closing a tab.</p><footer>A paying customer</footer></blockquote>
@@ -140,26 +140,38 @@
 <h2>Designing for calm</h2>
 <div>
 <p>That changed what I was designing. Toby isn’t really a productivity tool. It’s what lets you close a tab without worrying that you’ll lose it. So Jad and I agreed on one rule for the redesign: everything needs to feel really&nbsp;calm.</p>
-<p>Calm couldn’t mean hiding things, though. One customer who uses Toby every day was being slowed down by a long menu, and told me, “I don’t want to scavenger hunt.” So I moved the most-used actions out of the menu and into a row you can always&nbsp;see.</p>
+<p>Calm couldn’t mean hiding things, though. One customer who uses Toby every day was being slowed down by a long menu, and told me, “I don’t want to scavenger hunt.” So I moved the most-used actions out of the menu and into a row you can always see. The motion had to be calm too, so screens fade in slowly and buttons stay where they&nbsp;are.</p>
 </div>
-<figure class="side"><div class="art" data-scene="row" data-wide style="--a:1.25" role="img" aria-label="A long menu on the left, and a collection with its buttons in a row on the right."></div><figcaption><span class="fig">Fig. 3.1</span> From a long menu to a row of&nbsp;buttons</figcaption></figure>
+<figure class="side"><img decoding="async" src="img/toby/old-menu.webp" srcset="img/toby/old-menu-1200.webp 1200w, img/toby/old-menu.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="The old Toby with a collection’s menu open. It holds eight actions and a list of tags."><figcaption><span class="fig">Fig. 3.1</span> The long menu in the old&nbsp;Toby</figcaption></figure>
 </div>
 <div class="say"><p><span class="fig">Fig. 3.2</span> The most-used actions are always in&nbsp;view.</p></div>
 <figure class="shots">
 <img decoding="async" src="img/toby/actions.webp" srcset="img/toby/actions-1200.webp 1200w, img/toby/actions.webp 2400w" sizes="(min-width: 900px) 80vw, 92vw" width="2400" height="1500" loading="lazy" alt="The Toby 2.0 dashboard. Each collection has its own row of actions, and the button to start a new one sits above them.">
 </figure>
 </div>
+<div class="frame compare">
+<div class="say"><p><span class="fig">Fig. 3.3</span> Three sets of settings became one&nbsp;window</p></div>
+<figure class="shots">
+  <div class="stage">
+    <img decoding="async" src="img/toby/old-org.webp" srcset="img/toby/old-org-1200.webp 1200w, img/toby/old-org.webp 2400w" sizes="(min-width: 900px) 80vw, 92vw" width="2400" height="1500" loading="lazy" draggable="false" alt="The old organization settings, one of three separate settings screens.">
+    <div class="after"><img decoding="async" src="img/toby/new-settings.webp" srcset="img/toby/new-settings-1200.webp 1200w, img/toby/new-settings.webp 2400w" sizes="(min-width: 900px) 80vw, 92vw" width="2400" height="1500" loading="lazy" draggable="false" alt="Toby 2.0’s settings. Account, workspace and help are all listed down the side of one window."></div>
+    <input type="range" min="0" max="100" value="50" aria-label="Compare the old and new settings" aria-valuetext="50% old, 50% new">
+    <i class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg><span>Drag to compare</span></i>
+  </div>
+  <figcaption><span>Before</span><span>After</span></figcaption>
+</figure>
+</div>
 <div class="plate many deep">
 <div class="say"><p>Four decisions that made Toby&nbsp;calmer</p></div>
-<ul class="bits row" data-n="4" style="--n:4">
-<li><div class="art" data-scene="one" aria-hidden="true"></div><h3>One use for pink</h3><p>Pink used to be on every control. Now it’s only on the buttons that start something&nbsp;new.</p></li>
-<li><div class="art" data-scene="fade" aria-hidden="true"></div><h3>Gentler motion</h3><p>Screens fade in slowly, and buttons stay where they&nbsp;are.</p></li>
-<li><div class="art" data-scene="words" aria-hidden="true"></div><h3>Plainer words</h3><p>“Organization” became “workspace”, and the AI tools are named for what they do, like Smart&nbsp;Group.</p></li>
-<li><div class="art" data-scene="tidy" aria-hidden="true"></div><h3>A design system</h3><p>I built Toby’s first design system, so every component matches in light and&nbsp;dark.</p></li>
+<ul class="bits screens">
+<li><img decoding="async" src="img/toby/new-quiet.webp" srcset="img/toby/new-quiet-1200.webp 1200w, img/toby/new-quiet.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="An empty space in Toby 2.0. The only pink buttons are Save session and New Collection."><h3>One use for pink</h3><p><span class="fig">Fig. 3.4</span> Pink used to be on every control. Now it’s only on the buttons that start something&nbsp;new.</p></li>
+<li><img decoding="async" src="img/toby/new-menu.webp" srcset="img/toby/new-menu-1200.webp 1200w, img/toby/new-menu.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="Toby 2.0 with a space’s menu open, a short list with the same rounded corners as everything else."><h3>One kind of menu</h3><p><span class="fig">Fig. 3.5</span> Every menu and pop-up in Toby now has the same corners and&nbsp;backgrounds.</p></li>
+<li><img decoding="async" src="img/toby/new-save.webp" srcset="img/toby/new-save-1200.webp 1200w, img/toby/new-save.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="Toby 2.0 asking whether to save the session, with two buttons: Save and Keep Tabs Open, or Save and Close Tabs."><h3>Plainer words</h3><p><span class="fig">Fig. 3.6</span> “Organization” became “workspace”, and buttons say exactly what they’ll&nbsp;do.</p></li>
+<li><img decoding="async" src="img/toby/new-dark.webp" srcset="img/toby/new-dark-1200.webp 1200w, img/toby/new-dark.webp 2400w" sizes="(min-width: 900px) 40vw, 90vw" width="2400" height="1500" loading="lazy" alt="A list of members in Toby 2.0, in dark mode."><h3>A design system</h3><p><span class="fig">Fig. 3.7</span> I built Toby’s first design system, so every component matches in light and&nbsp;dark.</p></li>
 </ul>
 </div>
 <div class="frame themes">
-<div class="say"><p><span class="fig">Fig. 3.3</span> Nine themes, each in light and&nbsp;dark</p></div>
+<div class="say"><p><span class="fig">Fig. 3.8</span> Nine themes, each in light and&nbsp;dark</p></div>
 <div class="shots">
 <img decoding="async" src="img/toby/blue-light.webp" srcset="img/toby/blue-light-1200.webp 1200w, img/toby/blue-light.webp 2400w" sizes="(min-width: 900px) 80vw, 92vw" width="2400" height="1500" loading="lazy" alt="The Toby 2.0 dashboard in the blue theme.">
 <div class="controls">
@@ -193,11 +205,19 @@
 <h2>Rebuilding Toby</h2>
 <div>
 <p>We planned to release the redesign one piece at a time. By June, Jad had shown that the old code couldn’t support it, so we made the biggest decision of the project, which was to rebuild all of Toby. My prototype became the blueprint the next&nbsp;day.</p>
-<p>Jad built the foundation, and I built the interface on top of it, screen by screen. I wrote a plan for each part, directed AI coding tools to build it, and tested every change by hand. I also designed a new onboarding that teaches you Toby by letting you try&nbsp;it.</p>
+<p>Jad built the foundation, and I built the interface on top of it, screen by screen. I wrote a plan for each part, directed AI coding tools to build it, and tested every change by&nbsp;hand.</p>
 </div>
 </div>
 <div class="say"><p class="big">553</p><p>of the 1,009 code changes before launch were mine, the most of anyone on the team. Each stroke is one&nbsp;change.</p></div>
 <div class="art" data-scene="changes" data-cols="49" data-wide-cols="64" role="img" aria-label="1,009 strokes, one for each code change. 553 are marked."></div>
+</div>
+<div class="plate many">
+<div class="say"><p>I also designed a new onboarding that teaches you Toby by letting you try&nbsp;it</p></div>
+<ul class="bits screens three">
+<li><img decoding="async" src="img/toby/start-1.webp" srcset="img/toby/start-1-1200.webp 1200w, img/toby/start-1.webp 2400w" sizes="(min-width: 900px) 28vw, 90vw" width="2400" height="1500" loading="lazy" alt="The first step of the onboarding. A drawn arrow shows an open tab being dragged into a collection."><h3>Save one tab</h3><p><span class="fig">Fig. 4.2</span> You drag one of your own open tabs into your first&nbsp;collection.</p></li>
+<li><img decoding="async" src="img/toby/start-2.webp" srcset="img/toby/start-2-1200.webp 1200w, img/toby/start-2.webp 2400w" sizes="(min-width: 900px) 28vw, 90vw" width="2400" height="1500" loading="lazy" alt="The second step, pointing at the button that saves every open tab."><h3>Save them all</h3><p><span class="fig">Fig. 4.3</span> Then you save every tab you have open with one&nbsp;click.</p></li>
+<li><img decoding="async" src="img/toby/start-3.webp" srcset="img/toby/start-3-1200.webp 1200w, img/toby/start-3.webp 2400w" sizes="(min-width: 900px) 28vw, 90vw" width="2400" height="1500" loading="lazy" alt="The third step. Drawn arrows show how to open one tab or the whole collection."><h3>Open them again</h3><p><span class="fig">Fig. 4.4</span> Last, you bring one tab back, or the whole&nbsp;collection.</p></li>
+</ul>
 </div>
 <div class="plate many deep">
 <div class="say"><p>My process grew with the project</p></div>
@@ -301,23 +321,23 @@
   <a class="next" href="ohme.html" data-ground="#ffc93c" data-src="img/ohme/panel.webp" data-dot="2" data-fit="whole" data-focus=".5"><canvas aria-hidden="true"></canvas><b>OHME!</b><span>The same fun spirit, now easier to shop</span><i>Read the case study</i></a>
 </footer>
 <i id="caret" aria-hidden="true"></i>
-<script src="film.js?v=e4b219"></script>
-<script src="plates.js?v=e4b219"></script>
-<script src="legend.js?v=e4b219"></script>
-<script src="inspect.js?v=e4b219"></script>
-<script src="compare.js?v=e4b219"></script>
-<script src="handover.js?v=e4b219"></script>
-<script src="themes.js?v=e4b219"></script>
-<script src="tour.js?v=e4b219"></script>
-<script src="edge.js?v=e4b219"></script>
-<script src="card.js?v=e4b219"></script>
-<script src="next.js?v=e4b219"></script>
-<script src="hero.js?v=e4b219"></script>
-<script src="wear.js?v=e4b219"></script>
-<script src="glass.js?v=e4b219"></script>
-<script src="chapters.js?v=e4b219"></script>
-<script src="menu.js?v=e4b219"></script>
-<script src="glide.js?v=e4b219"></script>
-<script src="caret.js?v=e4b219"></script>
+<script src="film.js?v=f126a2"></script>
+<script src="plates.js?v=f126a2"></script>
+<script src="legend.js?v=f126a2"></script>
+<script src="inspect.js?v=f126a2"></script>
+<script src="compare.js?v=f126a2"></script>
+<script src="handover.js?v=f126a2"></script>
+<script src="themes.js?v=f126a2"></script>
+<script src="tour.js?v=f126a2"></script>
+<script src="edge.js?v=f126a2"></script>
+<script src="card.js?v=f126a2"></script>
+<script src="next.js?v=f126a2"></script>
+<script src="hero.js?v=f126a2"></script>
+<script src="wear.js?v=f126a2"></script>
+<script src="glass.js?v=f126a2"></script>
+<script src="chapters.js?v=f126a2"></script>
+<script src="menu.js?v=f126a2"></script>
+<script src="glide.js?v=f126a2"></script>
+<script src="caret.js?v=f126a2"></script>
 </body>
 </html>

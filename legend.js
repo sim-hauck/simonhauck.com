@@ -1,7 +1,6 @@
 // Where you are, in the bar above the glass: one notch for each stop, and the
 // name of the current one. The notches never move or change size. Point at one
-// and the name changes in its place. On a phone, tapping the row drops down the
-// whole list. The landing page and the case studies share it.
+// and the name changes in its place. Pressing the name drops down the whole list. The landing page and the case studies share it.
 window.notches = (nav, names, go) => {
   const list = nav.querySelector('ul'), links = [...list.children].map(li => li.firstElementChild);
   list.querySelector('.cursor')?.remove(); list.id = 'stops'; links.splice(names.length);
@@ -33,7 +32,7 @@ window.notches = (nav, names, go) => {
     [...ticks.children].forEach((t, k) => t.classList.toggle('on', k === i));
   };
 };
-// Back, out and on, in the strip under the glass, the same on every page. Zoomed out,
+// The zoom button in the top bar, beside the notches, the same on every page. Zoomed out,
 // the middle one goes back in, to wherever you were. all names what zooming out
 // shows; beyond is where on leads after the last stop, if anywhere.
 window.tools = (label, { step, zoom, all, beyond }) => {
@@ -47,7 +46,7 @@ window.tools = (label, { step, zoom, all, beyond }) => {
     const now = `${up} ${i} ${here}`; if (now === state) return; state = now;
     nav.classList.toggle('out', !up); document.querySelector('.top').classList.toggle('deep', up); back.disabled = !i; on.disabled = !beyond && i === names.length - 1;
     back.setAttribute('aria-label', i ? 'Back to ' + names[i - 1] : 'Back'); on.setAttribute('aria-label', on.disabled ? 'Next' : i === names.length - 1 ? 'Next project, ' + beyond : 'Next, ' + names[i + 1]);
-    lens.setAttribute('aria-label', up ? all + ', zoom out' : 'Zoom in to ' + here); word.textContent = up ? all : 'Zoom in'; lens.querySelector('path').setAttribute('d', up ? OUT : OUT + 'M10.5 7.3v6.4');
+    lens.setAttribute('aria-label', up ? all + ', zoom out' : 'Zoom in to ' + here); word.textContent = up ? all : 'Zoom in'; lens.title = up ? all : 'Zoom in'; lens.querySelector('path').setAttribute('d', up ? OUT : OUT + 'M10.5 7.3v6.4');
   };
   return { nav, set };
 };

@@ -169,7 +169,7 @@
     const vw = document.documentElement.clientWidth, vh = links[0].parentNode.offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), tall = vw < 700, snug = vw < 900;
     // The same piece of glass as on every other page: see --side, --over and
     // --under in style.css.
-    const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 40, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot;
+    const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 16, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot;
     const rim = snug ? 14 : 30;
     V = { vw, vh, dpr, tall, snug, w, h, rim, rad: snug ? 48 : Math.min(116, Math.max(80, vh * .125)), iw: w, ih: h, deep: view, bar: top + h / 2 - vh / 2, lead: document.querySelector('.empty').offsetHeight / vh };
     V.line = snug ? Math.min(56, Math.max(22, vw * .057)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css

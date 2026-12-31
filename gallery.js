@@ -131,7 +131,7 @@
       // A long set runs in pairs, so the last row or the first stays on its own.
       cols = n > 12 ? 2 : 1; const rows = Math.ceil((n + (cols === 2 ? odd : 0)) / cols), most = h - 2 * (rim + (snug ? 14 : 30));
       cell = Math.min(cols === 2 ? 76 : 104, ((most + gap) / rows - gap) / .64); const W = cols * cell + (cols - 1) * gap, H = rows * (high(cell) + gap) - gap, right = snug ? 24 : edge;
-      box = [w - right - W, (h - H) / 2, W]; view = [0, 0, w - right - W - (snug ? 12 : 28), h];
+      box = [w - right - W, (h - H) / 2, W]; view = [0, 0, w - right - W - (snug ? 12 : 28), h - (snug ? 0 : 46)]; // room for the caption under the picture
     } else {
       const W = w - 2 * edge, flat = own.filter(p => !p.long), need = Math.min(h * .56, flat.length ? Math.max(...flat.map(p => (w - 2 * (rim + (snug ? 6 : 34))) / p.ratio)) + rim + 34 : h * .56);
       let H; for (cols = Math.min(3, n); ; cols++) { cell = (W - gap * (cols - 1)) / cols; if (cols === 2) cell = Math.min(cell, W * .4); H = Math.ceil(n / cols) * (high(cell) + gap) - gap; if (H <= h - need - 64 - edge - 16 || cols === 8) break; }
@@ -139,7 +139,7 @@
     }
     V.view = view; V.wide = wide;
     nav.style.cssText = `left:${x0 + box[0]}px;top:${y0 + box[1]}px;width:${Math.ceil(box[2]) + 1}px;gap:${gap}px;--cell:${cell}px;--cols:${cols}`; nav.classList.toggle('odd', wide && cols === 2 && !!odd);
-    line.style.cssText = wide ? `left:${x0 + edge}px;top:${y0 + h}px;line-height:${vh - y0 - h}px` : `left:${x0 + edge}px;top:${y0 + view[3] + 10}px;line-height:44px`;
+    line.style.cssText = wide ? `left:${x0 + edge}px;top:${y0 + (snug ? h : view[3] - 6)}px;line-height:${snug ? vh - y0 - h : 28}px` : `left:${x0 + edge}px;top:${y0 + view[3] + 10}px;line-height:44px`;
   }
 
   // Some pictures move: a recording of someone using the page. It plays only while
@@ -174,7 +174,7 @@
   function measure() {
     const vw = document.documentElement.clientWidth, vh = shots.find(s => s.offsetHeight).offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), snug = vw < 900;
     // The same piece of glass as on every other page: see lens.js.
-    const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 40, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
+    const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 16, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
     V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, deep: view, bar: top + h / 2 - vh / 2, peek: snug ? 0 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
     const line = V.line = snug ? Math.min(56, Math.max(22, vw * .057)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
     // The cards, as on the landing page: each the shape of the lens, two across.
@@ -197,7 +197,7 @@
   // Where the lens can be set down in the open project: once on most pictures, and
   // several times on the way down a long page. The other projects leave the page.
   function set() {
-    lay(); const { snug, rim, view } = V, vh = view[3], left = V.wide && !snug ? V.line : rim + 6, inX = V.wide ? view[2] - left : view[2] - 2 * (rim + (snug ? 6 : 34)), inY = vh - (V.wide ? 2 : 1) * (rim + (snug ? 10 : 24)); V.mid = [V.wide ? left + inX / 2 : view[2] / 2, V.wide ? vh / 2 : vh - inY / 2]; stops = [];
+    lay(); const { snug, rim, view } = V, vh = view[3], left = V.wide && !snug ? V.line : rim + 6, inX = V.wide ? view[2] - left : view[2] - 2 * (rim + (snug ? 6 : 34)), inY = V.wide && !snug ? vh - rim - 24 - 22 : vh - (V.wide ? 2 : 1) * (rim + (snug ? 10 : 24)); V.mid = [V.wide ? left + inX / 2 : view[2] / 2, V.wide && !snug ? rim + 24 + inY / 2 : V.wide ? vh / 2 : vh - inY / 2]; stops = [];
     document.querySelectorAll('.stop.more').forEach(e => e.remove());
     pics.forEach((p, i) => {
       p.el.classList.toggle('off', p.of !== open); if (p.of !== open) return;

@@ -35,7 +35,7 @@
     light();
   }
   const light = () => { lip.style.transform = glow.style.transform = `rotate(${turn - 48 + glint * 18}deg)`; sheen.style.transform = `translateX(${turn * .12}%)`;
-    const on = Math.abs(glint); lip.parentNode.style.opacity = .6 + .2 * on; glow.parentNode.style.opacity = .07 + .08 * on; sheen.parentNode.style.opacity = .4; };
+    const on = Math.abs(glint); lip.parentNode.style.opacity = .6 + .2 * on; glow.parentNode.style.opacity = .04 + .05 * on; sheen.parentNode.style.opacity = .4; };
   window.sway = to => { goal = to; if (turn === null) { turn = to; light(); } else if (!gliding) { gliding = true; then = performance.now(); requestAnimationFrame(glide); } };
   // An iPhone shows the page behind its address bar, where nothing fixed is drawn, so
   // nothing can cover it there. The page itself is cut off a little below the glass.

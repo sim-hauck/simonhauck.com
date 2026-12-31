@@ -68,7 +68,7 @@
 
   // On the case studies: every product picture, and both sides of a before and after.
   const phone = () => innerWidth < 900, item = (im, name) => ({ src: im.src, near: im.currentSrc, w: im.naturalWidth || +im.getAttribute('width'), h: im.naturalHeight || +im.getAttribute('height'), alt: im.alt, name });
-  const PICS = '.body :is(.shots, .side) img, .handover .row img';
+  const PICS = '.body :is(.shots, .side, .screens) img, .handover .row img';
   function open(im, e) {
     const stage = im.closest('.stage'), all = stage ? [...stage.querySelectorAll('img')] : [im], half = stage && e ? +(e.clientX > stage.getBoundingClientRect().left + stage.clientWidth * stage.querySelector('input').value / 100) : all.length - 1, r = all[half].getBoundingClientRect();
     // How the picture sits in its place, when it's set inside a wider one.
@@ -81,7 +81,7 @@
   window.widen = act => { const b = document.createElement('button'); b.type = 'button'; b.className = 'widen'; b.setAttribute('aria-label', 'Open the picture up close'); b.innerHTML = MARK; b.onclick = e => { e.stopPropagation(); act(); }; return b; };
   // The caption says it opens, with one small mark after the words.
   document.querySelectorAll('.body :is(.fig)').forEach(f => {
-    const home = f.closest('figure, .pane, .frame'), im = home?.querySelector('.shots img, .stage img') ?? (home?.matches('.side') ? home.querySelector('img') : null); if (!im) return;
+    const home = f.closest('figure, .screens > li, .pane, .frame'), im = home?.querySelector('.shots img, .stage img') ?? (home?.matches('.side, li') ? home.querySelector('img') : null); if (!im) return;
     // The mark stays with the last word, so it never sits on a line of its own.
     const last = f.parentNode, end = last.lastChild, keep = document.createElement('span'); keep.style.whiteSpace = 'nowrap'; if (end.nodeType !== 3) return;
     const text = end.data.trimEnd(), cut = text.lastIndexOf(' ') + 1; end.data = text.slice(0, cut); keep.append(text.slice(cut), widen(() => open(im))); last.append(keep);
