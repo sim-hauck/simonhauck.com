@@ -29,7 +29,7 @@
   }
   function build() {
     const glass = document.querySelector('.bevel').getBoundingClientRect(), vw = root.clientWidth, vh = innerHeight, tall = vw < 900;
-    const bar = document.querySelector('.top').offsetHeight, top = bar + (tall ? 12 : 20), peek = tall ? 34 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
+    const bar = document.querySelector('.top').offsetHeight, top = bar + (tall ? innerHeight >= 500 ? 48 : 12 : 20), peek = tall ? 34 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
     const box = parseFloat(getComputedStyle(document.querySelector('.bevel')).borderTopLeftRadius);
     V = { vw, vh, w: glass.width, h: glass.height, x: glass.left, y: V ? V.y : glass.top, r: box, peek, cx: vw / 2 };
     V.cy = V.y + V.h / 2;
@@ -77,7 +77,7 @@
   // rise: 0 is every screen, small. 1 is the lens in place, at full size. The
   // sheet itself never moves: the page grows out of its own small screen.
   const light = () => window.sway?.(28 * scrollY / Math.max(1, root.scrollHeight - innerHeight) - (1 - rise) * 12);
-  const settle = () => page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; });
+  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); window.trim?.(); };
   // Only the pieces of glass move (see chapters.js).
   const pieces = [...document.querySelectorAll('.film, .bevel, .tint, .dusk, .wash, .shine')], lower = dy => pieces.forEach(e => { e.style.transform = dy ? `translateY(${dy}px)` : ''; });
   function draw(at) {
@@ -89,7 +89,7 @@
     // The slide keeps step with the zoom, so the words go straight to their place and
     // never drift past it.
     const s = at.c.s, m = s ** (1 - ease(rise)), r = (m - s) / (1 - s), x = mix(at.x, V.cx, r) - V.cx * m, y = mix(at.y, V.cy, r) + scrollY - at.doc * m;
-    page.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; });
+    page.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; }); window.trim?.();
   }
   const middle = () => { const doc = scrollY + V.cy; return { ...match(doc), doc }; };
   // Fly to a card, back to where we were (true), or out to all of them (null).

@@ -109,10 +109,10 @@
   // Microfilm: the real picture, whole and smooth, in shades of the card's own
   // colour. Bright parts glow a little into the dark, as light does through a
   // film reader. The grain and streaks go over the whole card (film.js).
-  function film(c, img, x, y, w, h, u, ground, fit, focus, tone, side, keep = 0) {
+  function film(c, img, x, y, w, h, u, ground, fit, focus, tone, side, keep = 0, tall = false) {
     const nw = Math.round(w), nh = Math.round(h), t = new OffscreenCanvas(nw, nh), k = t.getContext('2d', { willReadFrequently: true }), g = [1, 3, 5].map(i => parseInt(ground.slice(i, i + 2), 16));
-    const portrait = fit === 'stand', s = portrait ? nw / img.width : (fit === 'cover' ? Math.max : Math.min)(nw / img.width, (nh - keep) / img.height), iw = img.width * s, ih = img.height * s;
-    const X = portrait ? 0 : (nw - iw) * side, Y = portrait ? Math.max(nh * .06, nh - ih) : (nh - keep - ih) * focus;
+    const portrait = fit === 'stand', s = portrait ? Math.min(nw / img.width, tall ? nh * .94 / (img.height * .56) : Infinity) : (fit === 'cover' ? Math.max : Math.min)(nw / img.width, (nh - keep) / img.height), iw = img.width * s, ih = img.height * s;
+    const X = portrait ? nw - iw : (nw - iw) * side, Y = portrait ? Math.max(nh * .06, nh - ih) : (nh - keep - ih) * focus;
     if (fit === 'whole') { k.fillStyle = '#111'; k.fillRect(0, 0, nw, nh); }
     k.imageSmoothingQuality = 'high'; k.drawImage(img, X, Y, iw, ih);
     // The glow is the picture shrunk to almost nothing and stretched back out.
@@ -206,7 +206,7 @@
     if (!img || el.dataset.detail) { c.fillStyle = `rgb(${shades(ground)[0].map(Math.round).join(' ')})`; tall ? c.fillRect(0, y, W, H - y) : c.fillRect(half, 0, W - half, H); }
     c.fillStyle = text; set(from, (s, x, y) => line(c, s, x, y));
     const tones = (el.dataset.tone || '.06 .92').split(' ').map(Number);
-    if (img && PRINT === 'film') { const f = el.dataset.detail ? 'stand' : fit; film(c, img, ...box, u, ground, f, +focus, tones, +(el.dataset.side ?? .5), tall && fit === 'whole' && room ? pad + under - 18 * u : 0); }
+    if (img && PRINT === 'film') { const f = el.dataset.detail ? 'stand' : fit; film(c, img, ...box, u, ground, f, +focus, tones, +(el.dataset.side ?? .5), tall && fit === 'whole' && room ? pad + under - 18 * u : 0, tall); }
     else if (img && el.dataset.detail) portrait(c, img, Math.round(box[0]), Math.round(box[1]), box[2], box[3], px, ground, +focus, (el.dataset.tone || '.06 .92').split(' ').map(Number), el.dataset.detail.split(' ').map(Number));
     else if (img) dither(c, img, snap(box[0]), snap(box[1]), box[2], box[3], px, ground, fit, +focus, (el.dataset.tone || '.06 .92').split(' ').map(Number), +(el.dataset.side ?? .5), tall && fit === 'whole' && room ? pad + under - 18 * u : 0); // a whole picture clears the button
     else hatch(c, ...(tall ? [pad, y + pad, iw, foot - y - pad] : box), `rgb(${shades(ground)[2].map(v => Math.round(v + (255 - v) * .18)).join(' ')})`, Math.max(u * 1.2, .48 * Math.min(devicePixelRatio || 1, 2)), el.dataset.lines);

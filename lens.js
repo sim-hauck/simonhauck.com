@@ -159,6 +159,9 @@
   // so it builds, eases away and is flat the moment the glass touches.
   const near = t => t < 1 ? Math.sin(Math.PI * ease(t) ** 1.5) : 0;
   let swell = 0;
+  // The case study cards lie in one stack and change places under a glass that isn't
+  // going anywhere, so between two of them nothing swells.
+  const within = s => s >= PILE - .01 && s <= PILE + DEEP - 1 + .01;
   const swells = (to, dt, slow = 200) => { swell += (to - swell) * (1 - Math.exp(-dt / slow)); if (swell < .002) swell = 0; };
   let seed = [0, 0], loose = 0; const reseed = lift => { loose = lift ? 1 + Math.random() * .1 : loose || Math.random() > .36 ? 0 : .65 + Math.random() * .1; seed = [Math.random() * 6.3, Math.random() * 6.3]; };
   let V, pictures = [], shown = null, ticking = false, last = 0, glint = 0; // glint: how fast and which way things move, eased, -1 to 1
@@ -166,7 +169,7 @@
     const vw = document.documentElement.clientWidth, vh = links[0].parentNode.offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), tall = vw < 700, snug = vw < 900;
     // The same piece of glass as on every other page: see --side, --over and
     // --under in style.css.
-    const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 44 : 40, w = vw - side * 2, h = vh - top - foot;
+    const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 12 : 40, w = vw - side * 2, h = vh - top - foot;
     const rim = snug ? 14 : 30;
     V = { vw, vh, dpr, tall, w, h, rim, rad: snug ? 48 : Math.min(116, Math.max(80, vh * .125)), iw: w, ih: h, bar: (top - foot) / 2, lead: document.querySelector('.empty').offsetHeight / vh };
     V.line = snug ? Math.min(56, Math.max(24, vw * .066)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css
@@ -225,7 +228,7 @@
     // The button sits inside the picture, under the words, once the glass settles.
     const inset = V.line, ready = clamp(rise * 8 - 7) * (1 - clamp((flight?.dip ?? 0) * 8));
     told(flight ? flight.up : rise > .5, now);
-    [cta, picks].forEach((e, k) => { const on = (now === pile) === !!k ? ready : 0; e.style.cssText = `left:${(vw - V.w) / 2 + inset}px;${V.tall ? `width:${V.w - inset * 2}px;` : ''}opacity:${on};visibility:${on ? 'visible' : 'hidden'};transform:translateY(${ly + h / 2 - inset - 52}px)`; });
+    [cta, picks].forEach((e, k) => { const on = (now === pile) === !!k ? ready : 0; e.style.cssText = `left:${(vw - V.w) / 2 + inset}px;${V.tall && (k || now) ? `width:${V.w - inset * 2}px;` : ''}opacity:${on};visibility:${on ? 'visible' : 'hidden'};transform:translateY(${ly + h / 2 - inset - 52}px)`; });
     if (cta.dataset.i !== String(now)) { cta.dataset.i = now; cta.href = links[now].getAttribute('href'); cta.textContent = links[now].dataset.cta; }
     gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.mid, vw / 2 * dpr, cy * dpr); gl.uniform2f(U.lens, vw / 2 * dpr, ly * dpr);
     gl.uniform2f(U.hs, V.w / 2 * dpr, h / 2 * dpr); gl.uniform2f(U.size, V.px * full * dpr, V.py * full * dpr); gl.uniform2f(U.pan, ...pan); gl.uniform2f(U.gap, V.gap / V.px, V.low / V.py); gl.uniform1f(U.across, V.across); gl.uniform1f(U.bare, 1 - clamp(rise * 4 - 3) * (V.tall ? 1 : 1 - clamp((flight?.dip ?? 0) * 4)));
@@ -244,9 +247,9 @@
     const { rise, pan, pos } = V, end = out ? [(V.across - 1) / 2, (V.down - 1) / 2] : spot(to), goal = out ? 0 : 1, next = out ? Math.round(pos) : to;
     const far = Math.hypot(end[0] - pan[0], end[1] - pan[1]), across = rise > .9 && !out, begin = rise < .1 ? next : pos, from = Math.round(begin), home = !out && card[to] === card[PILE], // coming back to the stack finds it as it was left, already on that card
       dealt = home && across && card[Math.round(pos)] !== card[PILE] ? to - PILE : V.deal, deal = out ? 0 : home ? to - PILE : dealt, time = across ? 640 + Math.min(far, 3) * 70 : 900;
-    flying = true; reseed(out || rise < .1); const start = performance.now(); let then = start;
+    const stay = across && within(pos) && within(to); flying = true; reseed(out || rise < .1); const start = performance.now(); let then = start;
     requestAnimationFrame(function step(now) {
-      const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 ? .6 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < begin ? -1 : 1);
+      const t = clamp((now - start) / time), r = ease(t); if (down) { swell = near(t); slipped = .75 * swell * loose; speed = 0; } else { slip(+(t < .7) * loose, Math.max(0, now - then)); swells(t < .6 && !stay ? .6 : 0, Math.max(0, now - then)); } then = now; glint = Math.sin(Math.PI * t) ** 2 * (out || next < begin ? -1 : 1);
       if (t === 1) return land();
       // Line the slide up first and then close in; on the way out, the reverse.
       const slide = across ? r : out ? 1 - ease(clamp((1 - r) * 1.6)) : ease(clamp(r * 1.6)), arc = Math.sin(t * Math.PI);
@@ -262,7 +265,7 @@
     const pull = still.matches ? 0 : Math.max(-1, Math.min(1, (to - shown) * 4)); if (pull && !glint) reseed(Math.min(shown, to) < V.lead - .002); glint += (pull - glint) * (1 - Math.exp(-dt / (Math.abs(pull) > Math.abs(glint) ? 140 : 380)));
     if (!pull && Math.abs(glint) < .004) glint = 0;
     slip(Math.max(Math.min(1, Math.abs(pull) * 2) * loose , 0), dt);
-    if (still.matches) swell = 0; else if (V.rise < .98 && V.rise > .02 && to > shown) swells(Math.sin(Math.PI * V.rise ** 1.5), dt, 50); else swells(.6 * Math.abs(pull), dt, pull ? 160 : 90);
+    if (still.matches) swell = 0; else if (V.rise < .98 && V.rise > .02 && to > shown) swells(Math.sin(Math.PI * V.rise ** 1.5), dt, 50); else swells(within(V.pos) && within(place(to)) ? 0 : .6 * Math.abs(pull), dt, pull ? 160 : 90);
     draw(shown);
     if (shown !== to || glint || slipped || swell || drag[0] || drag[1]) requestAnimationFrame(tick); else ticking = false;
   }

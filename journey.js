@@ -39,7 +39,6 @@
     tall = last.el.getBoundingClientRect().bottom + scrollY - top - last.h / 2; rail.style.height = tall + 'px'; move();
   }
   function move() {
-    const up = scrollY - top; rail.style.clipPath = `inset(${Math.max(0, up + middle - lens / 2 + 2)}px -20px ${Math.max(0, tall - up - middle - lens / 2 + 2)}px)`;
     line.style.transform = `scaleY(${clamp((scrollY + middle - top) / tall)})`;
     for (const s of steps) {
       const box = s.stay.getBoundingClientRect(); if (box.bottom < -200 || box.top > innerHeight + 200) { s.el.classList.remove('on'); s.el.classList.toggle('been', box.bottom < 0); continue; }

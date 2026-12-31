@@ -163,7 +163,7 @@
   function measure() {
     const vw = document.documentElement.clientWidth, vh = shots.find(s => s.offsetHeight).offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), snug = vw < 900;
     // The same piece of glass as on every other page: see lens.js.
-    const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 44 : 40, w = vw - side * 2, h = vh - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
+    const side = snug ? 10 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? (innerHeight >= 500 ? 100 : 68) : 86, foot = snug ? 12 : 40, w = vw - side * 2, h = vh - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
     V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, bar: (top - foot) / 2, peek: snug ? 34 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
     const line = V.line = snug ? Math.min(56, Math.max(24, vw * .066)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
     // The cards, as on the landing page: each the shape of the lens, two across.

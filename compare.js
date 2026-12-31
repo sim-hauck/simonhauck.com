@@ -1,12 +1,13 @@
 // Drag anywhere on the picture, or use the arrow keys, to move the divider.
 document.querySelectorAll('.stage').forEach(stage => {
   const input = stage.querySelector('input');
+  const grip = document.createElement('div'); grip.className = 'grip'; grip.setAttribute('aria-hidden', 'true'); grip.append(stage.querySelector('.divider svg').cloneNode(true)); stage.after(grip);
   const done = () => (stage.closest('.panes')?.querySelectorAll('.stage') ?? [stage]).forEach(s => s.classList.add('used'));
   function set(value) {
     const v = Math.min(100, Math.max(0, value));
     input.value = v;
     input.setAttribute('aria-valuetext', `${Math.round(v)}% old, ${Math.round(100 - v)}% new`);
-    stage.style.setProperty('--at', v + '%');
+    for (const e of [stage, grip]) e.style.setProperty('--at', v + '%');
   }
   function follow(e) {
     const r = stage.getBoundingClientRect(); done(); // the hint has done its job
@@ -20,6 +21,9 @@ document.querySelectorAll('.stage').forEach(stage => {
   });
   stage.addEventListener('pointermove', e => { if (stage.hasPointerCapture(e.pointerId)) follow(e); });
   stage.addEventListener('click', follow);
+  // Under the picture, on phones.
+  grip.addEventListener('pointerdown', e => { if (!e.button) { grip.setPointerCapture(e.pointerId); follow(e); } });
+  grip.addEventListener('pointermove', e => { if (grip.hasPointerCapture(e.pointerId)) follow(e); });
   input.addEventListener('input', () => { done(); set(+input.value); });
   set(+input.value);
 });

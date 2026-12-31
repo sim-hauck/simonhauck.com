@@ -50,7 +50,7 @@
 
   function build() {
     const glass = document.querySelector('.bevel').getBoundingClientRect(), vw = root.clientWidth, vh = innerHeight, tall = vw < 900, bar = document.querySelector('.top');
-    const top = bar.offsetHeight + (tall ? 12 : 20), peek = tall ? 34 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
+    const top = bar.offsetHeight + (tall ? innerHeight >= 500 ? 48 : 12 : 20), peek = tall ? 34 : 46, room = vh - top - peek - (tall ? 24 : 36), gap = tall ? 8 : 14;
     V = { vw, vh, tall, peek, w: glass.width, h: glass.height, x: glass.left, y: V ? V.y : glass.top, r: parseFloat(getComputedStyle(document.querySelector('.bevel')).borderTopLeftRadius), cx: vw / 2 }; V.cy = V.y + V.h / 2;
     sheet.replaceChildren(); sheet.style.cssText = ''; around.style.clipPath = '';
     chapters.forEach((c, i) => {
@@ -84,8 +84,8 @@
   const hole = dy => { const { vw, vh } = V, x = V.x + 1, w = V.w - 2, h = V.h - 2, r = V.r - 1, t = V.y + 1 + dy; return `path(evenodd,"M-9 -9H${vw + 9}V${vh + 200}H-9ZM${x + r} ${t}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${t + r}V${t + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${t + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${t + h - r}V${t + r}A${r} ${r} 0 0 1 ${x + r} ${t}Z")`; };
   // Where the middle of the lens is on the sheet, at chapter i scrolled to y.
   const spot = (i, y) => [chapters[i].x + V.w * V.s / 2, chapters[i].y + (y + V.h / 2) * V.s];
-  const put = (els, x, y, m) => els.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; });
-  const settle = () => page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; });
+  const put = (els, x, y, m) => els.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; }), trimmed = () => window.trim?.();
+  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); window.trim?.(); };
   const light = at => window.sway?.(28 * (at ?? now + scrollY / Math.max(1, end())) / chapters.length - (1 - rise) * 12);
 
   // Only the pieces of glass move. A value on the page itself would restyle all of it, every frame.
@@ -100,7 +100,7 @@
     // The slide keeps step with the zoom, so the words go straight to their place and
     // never drift past it.
     const m = V.s ** (1 - ease(rise)), r = (m - V.s) / (1 - V.s), [sx, sy] = spot(now, scrollY), doc = scrollY + V.cy;
-    put(page, mix(sx, V.cx, r) - V.cx * m, mix(sy, V.cy, r) + scrollY - doc * m, m);
+    put(page, mix(sx, V.cx, r) - V.cx * m, mix(sy, V.cy, r) + scrollY - doc * m, m); trimmed();
   }
   function run(time, step, done) {
     busy = true; if (still.matches) { step(1); busy = false; return done?.(); }
@@ -143,7 +143,7 @@
     run(820 + Math.min(far, 5) * 70, t => {
       const p = ease(t), arc = Math.sin(Math.PI * p), m = low ** arc * (1 - LIFT * held * (1 - p) ** 3), doc = scrollY + V.cy;
       put(page, (1 - p) * dx * m + V.cx * (1 - m), (1 - p) * dy * m + V.cy + scrollY - doc * m, m);
-      if (shell) { shell.style.transformOrigin = `${V.cx}px ${V.cy - top}px`; shell.style.transform = `translate(${-p * dx * m}px,${-p * dy * m}px) scale(${m})`; }
+      if (shell) { shell.style.transformOrigin = `${V.cx}px ${V.cy - top}px`; shell.style.transform = `translate(${-p * dx * m}px,${-p * dy * m}px) scale(${m})`; } trimmed();
       sheet.style.opacity = V.tall ? 0 : clamp(arc * 1.4) * clamp((1 - low) * 1.6); light(mix(was, i, p)); window.stir?.(arc * Math.sign(i - was), [dx, dy]); window.slip?.(near(t), 0);
     }, () => { settle(); trail.replaceChildren(); sheet.style.opacity = 0; window.stir?.(0); if (document.activeElement === body || nav.contains(document.activeElement)) { main.tabIndex = -1; main.focus({ preventScroll: true }); } });
   }
@@ -158,7 +158,7 @@
     requestAnimationFrame(function step() {
       if (busy || rise < 1) { pulling = false; return; }
       pull += (goal - pull) * .2; if (Math.abs(goal - pull) < .002) pull = goal;
-      const m = 1 - LIFT * pull; if (pull) put(page, V.cx * (1 - m), V.cy + scrollY - (scrollY + V.cy) * m, m); else settle();
+      const m = 1 - LIFT * pull; if (pull) put(page, V.cx * (1 - m), V.cy + scrollY - (scrollY + V.cy) * m, m), trimmed(); else settle();
       if (pull !== goal || goal) requestAnimationFrame(step); else pulling = false;
     });
   }
@@ -186,7 +186,7 @@
     clearTimeout(letgo); armed = false; low = size; sum = 0; push(way);
   }, { passive: false });
   let touch = null;
-  addEventListener('touchstart', e => { const t = e.touches[0]; touch = e.touches.length > 1 || busy || busyMenu() || e.target.closest('input, .stage, .pager, .top, .legend') ? null : { x: t.clientX, y: t.clientY, up: rested(-1) && now > 0, down: rested(1) && now < chapters.length - 1, dy: 0 }; }, { passive: true });
+  addEventListener('touchstart', e => { const t = e.touches[0]; touch = e.touches.length > 1 || busy || busyMenu() || e.target.closest('input, .stage, .grip, .pager, .top, .legend') ? null : { x: t.clientX, y: t.clientY, up: rested(-1) && now > 0, down: rested(1) && now < chapters.length - 1, dy: 0 }; }, { passive: true });
   addEventListener('touchmove', e => {
     if (busy) return e.cancelable && e.preventDefault();
     if (rise < 1) { if (e.cancelable) e.preventDefault(); return zoom(1); }

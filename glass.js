@@ -37,6 +37,18 @@
   const light = () => { lip.style.transform = glow.style.transform = `rotate(${turn - 48 + glint * 18}deg)`; sheen.style.transform = `translateX(${turn * .12}%)`;
     const on = Math.abs(glint); lip.parentNode.style.opacity = .6 + .2 * on; glow.parentNode.style.opacity = .07 + .08 * on; sheen.parentNode.style.opacity = .4; };
   window.sway = to => { goal = to; if (turn === null) { turn = to; light(); } else if (!gliding) { gliding = true; then = performance.now(); requestAnimationFrame(glide); } };
+  // An iPhone shows the page behind its address bar, where nothing fixed is drawn, so
+  // nothing can cover it there. The page itself is cut off a little below the glass.
+  if (CSS.supports('-webkit-touch-callout', 'none')) {
+    const sill = document.createElement('div'); sill.className = 'sill'; document.body.append(sill);
+    const cut = [...document.querySelectorAll('body > header, body > main, body > footer')];
+    window.trim = () => {
+      const foot = Math.min(pane.getBoundingClientRect().bottom + 6, innerHeight), all = [...cut, ...document.querySelectorAll('.trail > .shell')].filter(e => e.offsetHeight);
+      const inset = all.map(e => { const r = e.getBoundingClientRect(); return Math.max(0, (r.bottom - foot) * e.offsetHeight / r.height); });
+      all.forEach((e, i) => { e.style.clipPath = inset[i] ? `inset(-200px -200px ${Math.min(inset[i], e.offsetHeight + 200).toFixed(1)}px)` : ''; });
+    };
+    addEventListener('scroll', trim, { passive: true }); addEventListener('resize', trim); addEventListener('load', trim); addEventListener('beforeprint', () => cut.forEach(e => { e.style.clipPath = ''; })); trim();
+  }
   // The glass always bends a little at its edge. While the page moves it bends
   // slightly more, then settles back.
   const REST = 1.05, MORE = .25, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,7 +145,7 @@
       // Flat colour has nothing to split, so its hue turns right at the edge.
       const s = Math.min(1, Math.max(0, (t - .54) / .38)); hue.data[k + 3] = .7 * s * s * (3 - 2 * s) * (.62 + .38 * Math.sin(Math.atan2(y, x) * 2 - .9)) * 255;
       soft.data[k + 3] = Math.max(0, 1 + Math.min(0, d) / reach) ** 2.6 * 255;
-      mask.data[k + 3] = (bends ? Math.min(1, Math.hypot(dx, dy) / 1.2) : Math.min(1, t / .12)) * 255;
+      mask.data[k + 3] = (bends ? Math.min(1, Math.hypot(dx, dy) / 1.2) : .75 * Math.max(0, (t - .5) / .5) ** 1.6) * 255; // frosted: a fine line at the very edge that fades straight in
     }
     const url = paint;
     clear = `url(${url(mask)}) 0 0 / 100% 100% no-repeat`; pane.style.mask = pane.style.webkitMask = clear;
