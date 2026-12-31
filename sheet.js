@@ -11,6 +11,7 @@
   const around = document.createElement('div'), sheet = document.createElement('div');
   around.className = 'around'; sheet.className = 'sheet'; around.setAttribute('aria-hidden', 'true'); around.append(sheet);
   let cards = [], V, rise = 1, flying = false;
+  const one = body.classList.contains('resume'); // the resume is a single card, however long the page is
 
   // A copy of one section inside just enough of the page to look the same.
   function copy(part) {
@@ -35,7 +36,7 @@
     V.cy = V.y + V.h / 2;
     sheet.replaceChildren(); sheet.style.cssText = 'transform:none'; around.style.clipPath = '';
     const pad = tall ? 24 : 44;
-    cards = [null, ...parts].map(part => {
+    cards = (one ? [null] : [null, ...parts]).map(part => {
       const el = document.createElement('div'), shell = copy(part); el.className = 'mini'; el.append(shell); shell.style.width = vw + 'px'; sheet.append(el);
       const o = shell.getBoundingClientRect(), b = shell.querySelector(!part ? '.hero' : gallery ? 'main > *' : 'section').getBoundingClientRect();
       const side = part && !gallery ? pad : 0, left = Math.max(0, b.left - o.left - side), right = Math.min(vw, b.right - o.left + side), lip = part && !gallery ? 56 : 0;
@@ -54,7 +55,7 @@
       if (best.high <= room) break;
     }
     const y0 = top + Math.max(0, (room - best.high) / 2);
-    cards.forEach((c, i) => { const a = best.at[i]; lay(c, { ...a, x: x0 + a.x, y: y0 + a.y }); });
+    cards.forEach((c, i) => { const a = best.at[i]; lay(c, { ...a, x: x0 + a.x, y: y0 + a.y }); }); if (one) alone();
   }
   function lay(c, at) {
     Object.assign(c, at); const { vw } = V;
@@ -70,7 +71,7 @@
     const c = cards[0], s = V.vw < 900 ? .56 : .46; whole = { s: c.s, x: c.x, y: c.y, w: c.w, h: c.h }; around.classList.add('alone');
     lay(c, { s, w: c.W * s, h: c.H * s, x: V.cx - c.W * s / 2, y: V.cy - c.H * s / 2 });
   }
-  function together() { if (whole) { lay(cards[0], whole); whole = null; around.classList.remove('alone'); } }
+  function together() { if (whole && !one) { lay(cards[0], whole); whole = null; around.classList.remove('alone'); } }
   // Where a card's section really is, in the page.
   function range(c) {
     const t = (c.part || document.querySelector('body > header .hero')).getBoundingClientRect().top + scrollY - c.lip;
@@ -86,7 +87,7 @@
   // rise: 0 is every screen, small. 1 is the lens in place, at full size. The
   // sheet itself never moves: the page grows out of its own small screen.
   const light = () => window.sway?.(28 * scrollY / Math.max(1, root.scrollHeight - innerHeight) - (1 - rise) * 12);
-  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); window.trim?.(); };
+  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); main.style.opacity = ''; window.trim?.(); };
   // Only the pieces of glass move (see chapters.js).
   const pieces = [...document.querySelectorAll('.film, .bevel, .tint, .dusk, .wash, .shine')], lower = dy => pieces.forEach(e => { e.style.transform = dy ? `translateY(${dy}px)` : ''; });
   function draw(at) {
@@ -98,9 +99,11 @@
     // The slide keeps step with the zoom, so the words go straight to their place and
     // never drift past it.
     const s = at.c.s, m = s ** (1 - ease(rise)), r = (m - s) / (1 - s), x = mix(at.x, V.cx, r) - V.cx * m, y = mix(at.y, V.cy, r) + scrollY - at.doc * m;
+    // From further down the resume, what's under the glass isn't on the card: it fades as the glass lifts.
+    main.style.opacity = at.deep ? clamp(rise * 2.2 - 1.2) : '';
     page.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; }); window.trim?.();
   }
-  const middle = () => { const doc = scrollY + V.cy; return { ...match(doc), doc }; };
+  const middle = () => { const doc = scrollY + V.cy; return { ...match(doc), doc, deep: one && scrollY > V.h * .5 }; };
   // Fly to a card, back to where we were (true), or out to all of them (null).
   function fly(card, time = 900) {
     if (flying || !V) return;
@@ -131,14 +134,15 @@
   let w = innerWidth, h = innerHeight, timer;
   // The glass follows the address bar as it slides away; the page stays as it is.
   const fit = () => { if (!V) return; V.vh = innerHeight; V.h = document.querySelector('.bevel').offsetHeight; V.cy = V.y + V.h / 2; if (!flying) draw(middle()); };
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return fit(); clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; around.classList.remove('alone'); lower(0); settle(); build(); draw(); }, 200); });
+  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return fit(); clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; lower(0); settle(); build(); draw(); }, 200); });
 
   // The same row of stops as on the case studies.
   const nav = document.querySelector('.legend'), stops = nav && [...nav.querySelectorAll('a')].map(a => document.querySelector(a.getAttribute('href')));
   const titles = nav ? [...nav.querySelectorAll('a')].map(a => a.textContent) : []; let here = 0;
   const visit = i => { if (!flying && stops[i]) stops[i].scrollIntoView({ behavior: still.matches ? 'instant' : 'smooth' }); };
-  const pager = nav && tools('Sections', { all: 'All sections', step: way => visit(here + way), zoom: () => fly(rise === 1 ? null : true) });
+  const pager = nav && tools('Sections', { all: one ? 'Zoom out' : 'All sections', step: way => visit(here + way), zoom: () => fly(rise === 1 ? null : true) });
   if (nav) {
+    main.after(nav); // out of the page, which is cut off below the glass on an iPhone and would take the bar with it
     const mark = notches(nav, titles, visit);
     const say = () => { if (rise < 1 || flying) return; const end = scrollY + innerHeight >= root.scrollHeight - 4; here = end ? stops.length - 1 : Math.max(0, stops.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * (main.classList.contains('journey') ? .6 : .45))); mark(here); pager.set(true, here, titles); };
     mark(0); pager.set(true, 0, titles); addEventListener('scroll', say, { passive: true });

@@ -172,7 +172,7 @@
     const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 40, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot;
     const rim = snug ? 14 : 30;
     V = { vw, vh, dpr, tall, snug, w, h, rim, rad: snug ? 48 : Math.min(116, Math.max(80, vh * .125)), iw: w, ih: h, deep: view, bar: top + h / 2 - vh / 2, lead: document.querySelector('.empty').offsetHeight / vh };
-    V.line = snug ? Math.min(56, Math.max(18, vw * .047)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css
+    V.line = snug ? Math.min(56, Math.max(22, vw * .057)) : Math.min(104, Math.max(56, vw * .052, V.rad * .6)); // the one left edge, from the side of the glass, in step with --edge in style.css
     // The sheet: every slide in view at once, centred, and small enough that the
     // glass has a long way to zoom.
     const across = 3, down = Math.ceil(cards.length / across), small = snug ? .84 : .78, gap = tall ? 7 : 8, low = 25, cell = Math.floor((w - V.line * 2) * small / across * dpr - gap * dpr) / dpr, tallness = Math.round(V.ih * cell / V.iw * dpr) / dpr;

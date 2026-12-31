@@ -8,7 +8,7 @@
     const pad = parseFloat(getComputedStyle(hero.querySelector('h1')).left);
     // Drawn off the page, as on the landing page, so the lettering measures the same.
     const card = new OffscreenCanvas(W, H);
-    drawCard(card.getContext('2d'), hero, img, { name: say('h1'), about: say('.lede'), notes: [...hero.querySelectorAll('.note')].map(e => e.textContent) }, W, H, { tall: innerWidth < 700, scale, pad });
+    drawCard(card.getContext('2d'), hero, img, { name: say('h1'), about: say('.lede'), notes: [...hero.querySelectorAll('.note')].map(e => e.textContent) }, W, H, { tall: innerWidth < 700, scale, pad, spare: parseFloat(getComputedStyle(hero).outlineOffset) || 0 });
     to.getContext('2d').drawImage(card, 0, 0);
   };
   function draw() {

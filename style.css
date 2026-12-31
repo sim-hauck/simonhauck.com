@@ -1882,13 +1882,11 @@ body.sheeted::after { box-shadow: none; }
   .journey .roles li::before, .journey .roles li:not(:last-child)::after { content: none; }
   .resume.resume .journey .body > section:has(.roles) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .journey .stay { position: sticky; --near: .12; --come: 0; }
-  .journey .long > .stay { position: relative; }
   .journey .stay > * { opacity: var(--near); }
   .journey .where { display: block; }
-  .journey .stay::before { content: ""; position: absolute; z-index: 1; top: 50%; width: 9px; height: 19px; margin: -9.5px 0 0 -4.5px; left: var(--rail); background: #6d6f75; transition: transform .35s cubic-bezier(.2, .9, .3, 1), background .35s; }
+  .journey .stay::before { content: ""; position: absolute; z-index: 1; top: var(--mark, 50%); width: 9px; height: 19px; margin: -9.5px 0 0 -4.5px; left: var(--rail); background: #6d6f75; transition: transform .35s cubic-bezier(.2, .9, .3, 1), background .35s; }
   .journey .been > .stay::before { background: #fff; }
   .journey .on > .stay::before { background: var(--ground); transform: scale(1.7); }
-  .journey .long > .stay::before { top: 14px; }
   .journey { --rail: 6px; }
   .resume.resume .journey .body { isolation: isolate; } /* the line runs behind the markers, and under everything round the glass */
   .journey .rail { position: absolute; z-index: -1; top: 0; left: calc(var(--rail) - 4px); width: 8px; background: repeating-linear-gradient(rgb(255 255 255 / .22) 0 1.5px, transparent 1.5px 18px); pointer-events: none; }
@@ -2160,7 +2158,7 @@ body.sheeted::after { box-shadow: none; }
 .top.top.top.open { z-index: 30; }
 /* Safari colours the strip behind its address bar from whatever is fixed along the
    bottom edge. This gives it the page's own black. */
-.sill { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: 14px; background: #0b0c0e; pointer-events: none; }
+.sill { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: var(--under); background: #0b0c0e; pointer-events: none; }
 @media print { .sill { display: none; } }
 
 /* On phones the before and after is moved from a bar under the picture, so a finger
@@ -2296,3 +2294,32 @@ html::-webkit-scrollbar { display: none; }
 /* The page slides far to the side as the lens crosses to another chapter. That must never
    make it wider, or a phone zooms out and lays everything out again on the way. */
 @media screen { html.chapters.chapters, html.chapters.chapters body { overflow-x: clip; } body.case { overflow-x: clip; } }
+
+/* On a phone every full card is as tall as the glass gets once the browser's own bar has
+   slid away, so there's never a gap under it. Until then its last strip is out of sight,
+   and the opening card keeps that strip empty (hero.js reads it from outline-offset). */
+@media screen and (max-width: 899px) {
+  :is(.case, .gallery):is(.case, .gallery) { --lens: calc(100lvh - var(--over) - var(--under)); --edge: calc(var(--side) + clamp(22px, 5.7vw, 56px) + var(--safe)); }
+  .case .hero { outline-offset: calc(100lvh - 100svh); }
+}
+
+/* The resume on a wide page: the place and the role share a line, level with the tip. */
+@media screen and (min-width: 900px) {
+  .resume.resume.resume .journey .stay { align-items: baseline; align-content: start; }
+  .resume.resume.resume .journey .stay > :is(.where, h2):not(#x) { grid-row: 1 / span 9 !important; align-self: baseline; }
+}
+/* What follows the last section stands on the same line as everything along the journey. */
+@media screen and (max-width: 899px) { .resume.resume.resume > footer { padding-left: calc(var(--edge) + 38px); } }
+
+/* One menu for the whole site: strips like the cards, a name on its colour and a hatched
+   end, filled in for where you are. The list of sections in the bar is the same thing. */
+@media screen and (max-width: 899px) {
+  .menu.menu nav { top: 46px; right: 10px; width: 196px; gap: 3px; padding: 3px; border-radius: 10px; background: #0b0c0e; box-shadow: none; }
+  :is(.case, .glass) .legend.legend.legend.legend.open ul { top: 46px; left: -3px; right: auto; min-width: 0; width: 196px; max-height: calc(100dvh - var(--top) - 12px); overflow-y: auto; gap: 3px; padding: 3px; border-radius: 10px; background: #0b0c0e; box-shadow: none; transform-origin: 0 0; animation: unfold .18s var(--ease); }
+  :is(.case, .glass) .legend.legend.legend.legend li > * { --c: #f0568a; box-sizing: border-box; display: grid; grid-template-columns: 1fr 52px; align-items: center; width: 100%; height: auto; padding: 0 0 0 13px; border-radius: 7px; overflow: hidden; background: var(--grain, none), var(--c); color: #101114; font: 500 18px/min(46px, 6.6dvh) var(--face); letter-spacing: -.02em; white-space: nowrap; text-decoration: none; }
+  :is(.case, .glass) .legend.legend.legend.legend li > *::before { content: none; }
+  :is(.case, .glass) .legend.legend.legend.legend li > *::after { content: ""; align-self: stretch; padding: min(16px, 2.3dvh) 12px; background: repeating-linear-gradient(120deg, var(--c) 0 1.5px, transparent 1.5px 5px) content-box, color-mix(in srgb, var(--c) 22%, #0b0a12); }
+  :is(.case, .glass) .legend.legend.legend.legend li > [aria-current]::after { background: linear-gradient(var(--c) 0 0) content-box, color-mix(in srgb, var(--c) 22%, #0b0a12); }
+  :is(.case, .glass) .legend.legend li > *:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) { .legend.legend.open ul { animation: none !important; } }

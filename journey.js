@@ -1,16 +1,16 @@
-// The resume is a journey. A line draws itself down the page, and its tip is always in
-// the middle of the glass. Each role rises to meet it, holds there, then moves on.
+// The resume is a journey. A line draws itself down the page, and its tip is always at
+// the same height in the glass. Each role rises to meet it, holds there, then moves on.
 (() => {
   const page = document.querySelector('.body'), clamp = x => Math.min(1, Math.max(0, x)), ease = x => 1 - (1 - x) ** 3;
   // The small copies of the page, and the printed one, use the plain layout.
   window.flat = part => {
     part.querySelectorAll('.stay').forEach(e => e.replaceWith(...e.childNodes)); part.querySelectorAll('.where').forEach(e => e.remove());
-    for (const e of [part, ...part.querySelectorAll('.step')]) { e.classList.remove('step', 'long', 'on', 'been'); e.removeAttribute('style'); }
+    for (const e of [part, ...part.querySelectorAll('.step')]) { e.classList.remove('step', 'on', 'been'); e.removeAttribute('style'); }
     return part;
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const rail = document.createElement('i'), line = document.createElement('b'); rail.className = 'rail'; rail.setAttribute('aria-hidden', 'true'); rail.append(line);
-  let steps = [], middle = 0, lens = 0, top = 0, tall = 0;
+  let steps = [], focus = 0, lens = 0, top = 0, tall = 0;
   function wrap() {
     page.parentElement.classList.add('journey'); steps = [];
     for (const section of page.querySelectorAll(':scope > section')) {
@@ -24,30 +24,33 @@
     page.append(rail);
   }
   function unwrap() { page.parentElement.classList.remove('journey'); rail.remove(); page.querySelectorAll(':scope > section').forEach(flat); }
+  // One rhythm for all of them. Each arrives with its title at the same height, the tip
+  // of the line. A long one keeps going until its end is in view. Then it holds, and the
+  // same empty stretch follows before the next. The stretch is padding: Safari drops a
+  // margin at the end of a list, and the words used to run into each other there.
+  const HOLD = .3, GAP = .62, TIP = .3;
   function measure() {
-    const glass = document.querySelector('.bevel').getBoundingClientRect(); lens = glass.height; middle = glass.top + lens / 2;
-    const snug = innerWidth < 900;
-    for (const s of steps) { s.el.style.height = ''; s.el.classList.remove('long'); }
-    for (const s of steps) s.h = s.stay.offsetHeight;
+    const pane = document.querySelector('.bevel'), glass = { top: parseFloat(getComputedStyle(pane).top), height: pane.offsetHeight }, foot = glass.top + glass.height; lens = glass.height; focus = glass.top + lens * TIP;
+    for (const s of steps) s.el.style.height = s.el.style.paddingBottom = '';
+    for (const s of steps) { const t = s.stay.querySelector('.where, h2'); s.h = s.stay.offsetHeight; s.mark = t.offsetTop + parseFloat(getComputedStyle(t).lineHeight) / 2; }
     steps.forEach((s, i) => {
-      const long = s.h > lens - 72, at = middle - s.h / 2; s.long = long; s.el.classList.toggle('long', long);
-      s.stay.style.top = long ? '' : at + 'px'; s.el.style.height = s.h + (long ? 0 : lens * (snug ? .3 : .4)) + 'px'; s.el.style.setProperty('margin-bottom', (i < steps.length - 1 ? lens * .5 : 0) + 'px', 'important');
-      if (s.first) s.section.style.scrollMarginTop = (long ? glass.top + 40 : at - 12) + 'px';
+      const gap = i < steps.length - 1 ? lens * GAP : 0; s.at = Math.min(focus - s.mark, foot - 44 - s.h);
+      s.stay.style.top = s.at + 'px'; s.stay.style.setProperty('--mark', s.mark + 'px'); s.el.style.paddingBottom = gap + 'px'; s.el.style.height = s.h + lens * HOLD + gap + 'px';
+      if (s.first) s.section.style.scrollMarginTop = (s.h < lens - 88 ? s.at : focus - s.mark) - 12 + 'px';
     });
     // The last one holds until the page ends.
-    const last = steps[steps.length - 1], foot = document.querySelector('body > footer'); foot.style.marginTop = Math.max(24, innerHeight - middle - last.h / 2 - foot.offsetHeight) + 'px';
-    top = page.getBoundingClientRect().top + scrollY;
-    tall = last.el.getBoundingClientRect().bottom + scrollY - top - last.h / 2; rail.style.height = tall + 'px'; move();
+    const last = steps[steps.length - 1], end = document.querySelector('body > footer'); end.style.marginTop = Math.max(72, innerHeight - last.at - last.h - end.offsetHeight) + 'px';
+    top = page.offsetTop; for (let e = page.offsetParent; e; e = e.offsetParent) top += e.offsetTop;
+    tall = page.offsetHeight - last.h + last.mark; rail.style.height = tall + 'px'; move();
   }
   function move() {
-    line.style.transform = `scaleY(${clamp((scrollY + middle - top) / tall)})`;
+    line.style.transform = `scaleY(${clamp((scrollY + focus - top) / tall)})`;
     for (const s of steps) {
       const box = s.stay.getBoundingClientRect(); if (box.bottom < -200 || box.top > innerHeight + 200) { s.el.classList.remove('on'); s.el.classList.toggle('been', box.bottom < 0); continue; }
-      const off = s.long ? Math.max(0, box.top - middle) - Math.max(0, middle - box.bottom) : box.top + s.h / 2 - middle;
       // It comes out of the line on the way in, and only dims on the way out.
-      const near = clamp(1 - Math.abs(off) / (lens * .42)), come = off > 0 ? ease(near) : 1;
+      const off = box.top + s.mark - focus, gone = s.at - box.top, near = clamp(1 - Math.max(off, gone, 0) / (lens * .42)), come = off > 0 ? ease(near) : 1;
       s.stay.style.setProperty('--near', (.12 + .88 * ease(near)).toFixed(3)); s.stay.style.setProperty('--come', come.toFixed(3));
-      s.el.classList.toggle('on', Math.abs(off) < 14); s.el.classList.toggle('been', off < 14);
+      s.el.classList.toggle('on', off < 14 && gone < 14); s.el.classList.toggle('been', off < 14);
     }
   }
   wrap(); document.fonts.ready.then(measure); addEventListener('load', measure); measure();

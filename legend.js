@@ -5,7 +5,13 @@
 window.notches = (nav, names, go) => {
   const list = nav.querySelector('ul'), links = [...list.children].map(li => li.firstElementChild);
   list.querySelector('.cursor')?.remove(); list.id = 'stops'; links.splice(names.length);
-  links.forEach((a, i) => { const s = document.createElement('span'); s.textContent = names[i]; a.replaceChildren(s); });
+  // On a phone the list is the site's one menu (.menu nav, .legend ul in style.css). Each row
+  // takes the colour of the card it goes to, or else of the project or page it's in.
+  const cards = [...document.querySelectorAll('[data-ground]')], named = n => cards.find(c => c.querySelector('b')?.textContent === n);
+  links.forEach((a, i) => {
+    const s = document.createElement('span'), card = named(names[i]) ?? named(nav.getAttribute('aria-label')) ?? (cards.length === names.length ? cards[i] : document.querySelector('.hero[data-ground]'));
+    s.textContent = names[i]; a.replaceChildren(s); if (card) a.style.setProperty('--c', card.dataset.ground);
+  });
   const now = document.createElement('button'), name = document.createElement('span'), ticks = document.createElement('span');
   now.type = 'button'; now.className = 'now'; now.setAttribute('aria-controls', 'stops'); now.setAttribute('aria-expanded', 'false');
   ticks.className = 'ticks'; ticks.append(...names.map(() => document.createElement('i'))); now.append(name, ticks); nav.prepend(now);

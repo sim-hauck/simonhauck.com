@@ -141,7 +141,10 @@
 
   // One card. el carries its colour and picture, words its lettering. scale is
   // canvas pixels to a page pixel, pad the left edge, button the room left for one.
-  window.drawCard = (c, el, img, words, W, H, { tall, scale, pad: edge, button: room = 0, shrink = 1 }) => {
+  window.drawCard = (c, el, img, words, W, H, { tall, scale, pad: edge, button: room = 0, shrink = 1, spare: more = 0 }) => {
+    // spare is how much of the foot of the card may be hidden: its ground goes on
+    // down there, but nothing that matters does.
+    const spare = more * scale;
     const { ground, text = '#101114', fit, focus = '.5' } = el.dataset, { name, about, aside, notes = [] } = words;
     const pad = Math.round(edge * scale), iw = W - pad * 2, u = W / (tall ? 330 : 860) * shrink, px = Math.max(1, Math.round((tall ? 2 : +(el.dataset.dot || 3)) * u)), snap = v => Math.round(v / px) * px;
     c.fillStyle = ground; c.fillRect(0, 0, W, H);
@@ -187,10 +190,10 @@
     }
     return y;
     };
-    const top = pad + (tall ? 6 * scale : 0);
+    const top = tall ? Math.max(pad + 6 * scale, 38 * scale) : pad;
     // The introduction has the most to say. On a short card its words get a little
     // smaller together, and on a very short one the last paragraphs go.
-    const again = (words, shrink) => drawCard(c, el, img, words, W, H, { tall, scale, pad: edge, button: room, shrink });
+    const again = (words, shrink) => drawCard(c, el, img, words, W, H, { tall, scale, pad: edge, button: room, shrink, spare: more });
     if (aside) {
       const fewer = () => again({ ...words, notes: notes.slice(0, -1) }, 1);
       let last = 0; const end = set(top, (s, x, y) => last = Math.max(last, y));
@@ -200,13 +203,13 @@
     let from = top;
     if (!tall) { let last = 0; set(0, (s, x, y) => last = Math.max(last, y)); from = Math.max(top, Math.min((H - last) / 2, H - pad - (room ? button + 34 * u : 0) - last)); }
     const y = set(from, () => {});
-    const inset = !img || fit === 'contain', foot = H - pad - (tall ? under : 0), side = 'side' in el.dataset;
+    const inset = !img || fit === 'contain', foot = H - pad - spare - (tall ? under : 0), side = 'side' in el.dataset;
     const box = tall ? (inset ? [pad, y, iw, foot - y] : side ? [pad, y, W - pad, H - y] : [0, y, W, H - y]) : inset ? (() => { const w = (W - half) * .72, h = Math.min(H * .7, w * 1.35); return [half + (W - half) * .14, (H - h) / 2, w, h]; })() : [half, 0, W - half, H];
     // The dark band behind every picture: the card's own colour, nearly black.
     if (!img || el.dataset.detail) { c.fillStyle = `rgb(${shades(ground)[0].map(Math.round).join(' ')})`; tall ? c.fillRect(0, y, W, H - y) : c.fillRect(half, 0, W - half, H); }
     c.fillStyle = text; set(from, (s, x, y) => line(c, s, x, y));
     const tones = (el.dataset.tone || '.06 .92').split(' ').map(Number);
-    if (img && PRINT === 'film') { const f = el.dataset.detail ? 'stand' : fit; film(c, img, ...box, u, ground, f, +focus, tones, +(el.dataset.side ?? .5), tall && fit === 'whole' && room ? pad + under - 18 * u : 0, tall); }
+    if (img && PRINT === 'film') { const f = el.dataset.detail ? 'stand' : fit; film(c, img, ...box, u, ground, f, +focus, tones, +(el.dataset.side ?? .5), (tall && fit === 'whole' && room ? pad + under - 18 * u : 0) + (fit === 'whole' ? spare : 0), tall); }
     else if (img && el.dataset.detail) portrait(c, img, Math.round(box[0]), Math.round(box[1]), box[2], box[3], px, ground, +focus, (el.dataset.tone || '.06 .92').split(' ').map(Number), el.dataset.detail.split(' ').map(Number));
     else if (img) dither(c, img, snap(box[0]), snap(box[1]), box[2], box[3], px, ground, fit, +focus, (el.dataset.tone || '.06 .92').split(' ').map(Number), +(el.dataset.side ?? .5), tall && fit === 'whole' && room ? pad + under - 18 * u : 0); // a whole picture clears the button
     else hatch(c, ...(tall ? [pad, y + pad, iw, foot - y - pad] : box), `rgb(${shades(ground)[2].map(v => Math.round(v + (255 - v) * .18)).join(' ')})`, Math.max(u * 1.2, .48 * Math.min(devicePixelRatio || 1, 2)), el.dataset.lines);

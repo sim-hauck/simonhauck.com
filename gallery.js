@@ -166,7 +166,7 @@
     // The same piece of glass as on every other page: see lens.js.
     const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 40, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
     V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, deep: view, bar: top + h / 2 - vh / 2, peek: snug ? 0 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
-    const line = V.line = snug ? Math.min(56, Math.max(18, vw * .047)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
+    const line = V.line = snug ? Math.min(56, Math.max(22, vw * .057)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
     // The cards, as on the landing page: each the shape of the lens, two across.
     const cols = 2, gap = tall ? 7 : 8, low = 8, rows = Math.ceil(covers.length / cols), room = vh - top - V.peek - (snug ? 40 : 48), cw = Math.floor(Math.min((w - line * 2) * (tall ? .86 : snug ? .8 : .62) / cols - gap, (room - low * (rows - 1)) / rows * w / h) * dpr) / dpr, ch = Math.round(cw * h / w * dpr) / dpr;
     Object.assign(V, { cw, ch, full: w / cw, drop: (top + (vh - V.peek - top) / 2) - (vh / 2 + V.bar) });
