@@ -2721,7 +2721,7 @@ html::-webkit-scrollbar { display: none; }
 }
 @media screen {
   /* On the resume the text fades in where it stands, on its column. */
-  .resume:not(#a#b#c#d):not(#e) .journey .stay { --come: 0 !important; }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay { --come: 1 !important; }
   .resume:not(#a#b#c#d):not(#e) .journey .stay time { color: var(--ground) !important; }
   .resume:not(#a#b#c#d):not(#e) .journey .stay p > a { color: #fff !important; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 }
@@ -2735,3 +2735,33 @@ html::-webkit-scrollbar { display: none; }
 /* The first slide starts right where the cover ends. */
 @media screen { .book.book.book:not(#a#b#c#d):not(#e):not(#f) .body { margin-top: 0 !important; padding-top: 0 !important; } }
 @media screen and (max-width: 899px) { .book.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .art[data-scene="songs"] { aspect-ratio: 2 !important; height: auto !important; width: 100% !important; max-width: none !important; } }
+/* WHAT IS CENTRED. Anything you read in sentences starts on the left line. Anything that
+   stands on its own, a quote, a picture, a drawing, a caption, sits in the middle of its space. */
+@media screen {
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .said { align-items: center !important; text-align: center !important; }
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .said > :is(p, footer) { margin-inline: auto !important; padding-inline: 0 !important; text-align: center !important; text-indent: 0 !important; justify-self: center; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side { justify-self: center !important; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side > :is(.art, img) { margin-inline: auto !important; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body :is(.side > figcaption, .frame > .say > p) { margin-inline: auto !important; text-align: center !important; text-wrap: balance !important; max-width: 36em !important; }
+}
+@media screen and (max-width: 899px) {
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side { width: 100% !important; }
+}
+@media screen and (max-width: 899px) {
+  /* The one longer rule about captions that open a picture has to give way too. */
+  .case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e) .body :is(p, figcaption):has(> span > .widen):not(#x):not(#y):not(#z) { text-wrap: balance !important; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .dial .who { justify-content: center; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .dial > .say > p { margin-inline: auto !important; text-align: center !important; text-wrap: balance !important; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .frame.themes > .shots > .controls { justify-content: center !important; }
+}
+/* The gallery on a phone: the caption under the middle of the picture, and a short last row in the middle. */
+@media screen and (max-width: 699px) {
+  .saying.saying.saying { display: block; align-content: center; text-align: center; }
+  .saying.saying .widen { display: inline-block; vertical-align: middle; }
+  body > .rail.rail { display: flex; flex-wrap: wrap; justify-content: center; }
+}
+/* The resume's right column starts where every figure starts, with the line a little before it. */
+@media screen and (min-width: 900px) {
+  .resume:not(#a#b#c#d):not(#e) .journey { --rail: calc(50% - 28px); }
+  .resume:not(#a#b#c#d):not(#e) .journey .stay { column-gap: 2.7vw !important; }
+}

@@ -139,7 +139,7 @@
     // One row of a playlist for each of the 33 songs.
     songs: p => { const w = p.cols > 80 ? 8 : 5; for (let k = 0; k < 33; k++) p.fill((x, y, a, b) => Math.floor(b / 4) === Math.floor(k / 11) && b % 4 < 3 && Math.floor(a / w) === k % 11 && a % w < w - 1, k < 22 ? { tone: BOLD, gap: 0 } : { tone: FAINT, lean: -1, gap: 0 }); },
     // How far each of them would let Spotify roam, from their settings: 52% and 93%.
-    roam: p => { p.disc(21, 39, 20, {}); p.disc(21, 39, 7, { tone: BOLD, lean: 0 }); p.disc(105, 39, 39, {}); p.disc(105, 39, 7, { tone: BOLD, lean: 0 }); },
+    roam: p => { p.disc(32, 39, 20, {}); p.disc(32, 39, 7, { tone: BOLD, lean: 0 }); p.disc(105, 39, 39, {}); p.disc(105, 39, 7, { tone: BOLD, lean: 0 }); },
     gateway: p => { const a = (x, y) => Math.hypot(x - 52, y - 50) <= 38, b = (x, y) => Math.hypot(x - 98, y - 50) <= 38; p.fill(a, {}); p.fill(b, { lean: -1 }); p.fill((x, y) => a(x, y) && b(x, y), { tone: BOLD, lean: 0 }); },
     ways: p => { p.rect(6, 0, 54, 47, {}); p.disc(103, 24, 24, { lean: -1 }); p.poly([[36, 99], [67.5, 50], [99, 99]], { lean: 0 }); [[33, 24, 27], [103, 24, 27], [67.5, 82, 21]].forEach(([x, y, w]) => { p.cut((X, Y) => Math.hypot(X - x, Y - y) < w * .66); p.person(x, y - 3, w, { tone: BOLD, lean: 0 }); }); },
 
