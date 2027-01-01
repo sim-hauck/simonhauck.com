@@ -169,7 +169,7 @@
   let rest = null; // draws the large cards still to come
   let V, pictures = [], shown = null, ticking = false, last = 0, glint = 0; // glint: how fast and which way things move, eased, -1 to 1
   function measure() {
-    const vw = document.documentElement.clientWidth, vh = links[0].parentNode.offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), tall = vw < 700, snug = vw < 900;
+    const vw = document.documentElement.clientWidth, vh = links[0].parentNode.offsetHeight, dpr = Math.min(devicePixelRatio || 1, 2), tall = vw < 700 && innerHeight >= innerWidth, snug = vw < 900;
     // The same piece of glass as on every other page: see --side, --over and
     // --under in style.css.
     const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 16, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot;
@@ -343,10 +343,10 @@
     open.onpointermove = e => { open.style.cursor = under(e) >= 0 ? 'zoom-in' : ''; };
     // On a phone only turning it counts: its bars come and go by any amount, untouched.
     const touch = matchMedia('(pointer: coarse)').matches;
-    let w = innerWidth, h = innerHeight, timer;
+    let w = innerWidth, h = innerHeight, timer, turned = false;
     // When the address bar slides away the glass grows into the room it leaves, once
     // the page has come to rest.
     const grow = () => { clearTimeout(timer); timer = setTimeout(() => { if (!V.snug || innerHeight === V.deep) return; if (flying || ticking) return grow(); measure(); }, 180); };
-    addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { shown = null; measure(); }, 120); });
+    addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return turned || grow(); turned = true; w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { turned = false; shown = null; measure(); }, 120); });
   });
 })();

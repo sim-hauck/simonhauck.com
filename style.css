@@ -992,7 +992,7 @@ body.sheeted::after { box-shadow: none; }
   .mix { display: flex; flex-wrap: wrap; }
   .mix img { flex: var(--r) 1 0; width: 0; }
 }
-@media screen and (max-width: 699px) { .mix img:last-child { flex: 0 0 100%; } }
+@media screen and (max-width: 699px) and (orientation: portrait) { .mix img:last-child { flex: 0 0 100%; } }
 @media screen and (min-width: 900px) {
   .gallery main { padding-top: 120px; --g: 20px; }
   .gallery .row.new { margin-top: 100px; }
@@ -2061,7 +2061,7 @@ body.sheeted::after { box-shadow: none; }
 @media print { .dusk, .tint { display: none !important; } }
 
 /* On a small phone a long line under the picture takes two rows, not the edge of the screen. */
-@media screen and (max-width: 699px) { .saying { width: calc(100vw - 72px); min-height: 44px; display: flex; align-items: center; line-height: 1.25 !important; white-space: normal; text-wrap: balance; } }
+@media screen and (max-width: 699px) and (orientation: portrait) { .saying { width: calc(100vw - 72px); min-height: 44px; display: flex; align-items: center; line-height: 1.25 !important; white-space: normal; text-wrap: balance; } }
 
 /* On a phone the counter has a line of its own under the bar: the name on the text's
    edge, and notches wide enough to see across the rest. lens.js and gallery.js leave
@@ -2758,7 +2758,7 @@ html::-webkit-scrollbar { display: none; }
   .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .frame.themes > .shots > .controls { justify-content: center !important; }
 }
 /* The gallery on a phone: the caption under the middle of the picture, and a short last row in the middle. */
-@media screen and (max-width: 699px) {
+@media screen and (max-width: 699px) and (orientation: portrait) {
   .saying.saying.saying { display: block; align-content: center; text-align: center; }
   .saying.saying .widen { display: inline-block; vertical-align: middle; }
   body > .rail.rail { display: flex; flex-wrap: wrap; justify-content: center; }
@@ -2842,3 +2842,88 @@ body main .reel.reel.reel, body main .reel.reel.reel > button { pointer-events: 
 .case.book .beat .go { display: inline-block; margin-top: 10px; padding: 16px 24px; background: var(--ground); color: #111; font-size: var(--body); font-weight: 500; line-height: 1.2; text-decoration: none; transition: background .2s, color .2s; }
 .case.book .beat .go:is(:hover, :focus-visible) { background: #111; color: #fff; }
 @media screen and (max-width: 899px) { .case.book .beat .go { display: block; margin-top: 16px; text-align: center; } }
+
+/* & more! under the list of what shipped. */
+.case.book figcaption > .more { display: block; margin-bottom: 14px; text-align: left; font-size: var(--lead); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+/* A PHONE ON ITS SIDE. The same three slides, laid across: the words on the left, the figure
+   on the right, and everything no taller than the glass. */
+@media screen and (max-width: 899px) and (orientation: landscape) and (max-height: 500px) {
+  :root { --title: 27px; --lead: 16px; --body: 13px; --small: 12px; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate { padding-block: 16px !important; min-height: var(--lens) !important; display: grid !important; align-content: center !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 32px !important; row-gap: 8px !important; grid-template-rows: 1fr auto auto 1fr !important; align-content: center !important; align-items: start !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > h2 { grid-area: 2 / 1 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > div { grid-area: 3 / 1 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > div > p { margin-bottom: 7px !important; line-height: 1.38 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side { grid-area: 1 / 2 / 5 / 3 !important; align-self: center !important; margin: 0 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > img { max-height: calc(var(--lens) - 92px) !important; object-fit: contain; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > .art:not(#q) { aspect-ratio: auto !important; height: calc(var(--lens) - 110px) !important; width: 100% !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > .art[data-wide]:not(#q) { height: auto !important; aspect-ratio: var(--a) !important; width: min(100%, calc((var(--lens) - 96px) * var(--a))) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > .art[data-scene="middle"]:not(#q) { aspect-ratio: 1 !important; height: auto !important; width: calc(var(--lens) - 100px) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > :is(img, .art) + figcaption { padding-top: 10px !important; text-align: center !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .go { display: inline-block; margin-top: 4px; padding: 10px 16px; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame { padding-block: 16px !important; display: grid !important; grid-template-columns: auto 168px !important; grid-template-rows: auto !important; justify-content: center !important; align-content: center !important; align-items: center !important; column-gap: 24px !important; row-gap: 14px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame > .shots:not(#q):not(#r) { grid-area: 1 / 1 !important; margin: 0 !important; width: min(100vw - 300px, calc((var(--lens) - 36px) * var(--r, 1.6))) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.compare > .shots:not(#q):not(#r) { width: min(100vw - 300px, calc((var(--lens) - 74px) * var(--r, 1.6))) !important; position: relative; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.clip > .shots:not(#q):not(#r) { width: min(100vw - 300px, calc((var(--lens) - 52px) * var(--r, 1.6))) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame > .say:not(#q) { grid-area: 1 / 2 !important; order: 0 !important; margin: 0 !important; width: auto !important; align-self: center !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame > .say > p:not(#q):not(#r):not(#s) { text-align: left !important; margin: 0 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame > .say .fig { display: block; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame > .shots > :is(img, .stage, .grip, .reel, .track):not(#q):not(#r) { margin-inline: 0 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame:not(.row) > .shots > :is(img, .stage, .grip, .reel, .track):not(#q):not(#r) { width: 100% !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.themes:not(#q) { grid-template-rows: auto auto !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.themes > .shots:not(#q):not(#r) { display: contents !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.themes > .shots > img:not(#q):not(#r):not(#s) { grid-area: 1 / 1 / 3 / 2 !important; width: calc((var(--lens) - 36px) * 1.6) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.themes > .shots > .controls:not(#q):not(#r) { grid-area: 1 / 2 !important; align-self: end !important; width: 100% !important; margin: 0 !important; gap: 8px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.themes #swatches:not(#q):not(#r) { grid-template-columns: repeat(5, 1fr) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .frame.themes > .say:not(#q) { grid-area: 2 / 2 !important; align-self: start !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .grip { height: 34px; } .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .grip svg { width: 32px; height: 32px; margin: -16px; padding: 8px; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .grip + figcaption { position: absolute; left: 0; right: 0; bottom: 8px; pointer-events: none; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .track { margin-top: 8px; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .said { min-height: var(--lens) !important; padding-block: 20px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .said > p { font-size: 34px !important; line-height: 1.06 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .said > footer { margin-top: 12px !important; font-size: 15px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .dial:not(#q) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 32px !important; row-gap: 8px !important; padding-block: 16px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .dial > .rings:not(#q) { grid-area: 1 / 1 !important; align-self: center !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .dial > .set:not(#q) { grid-area: 1 / 2 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .dial > .say:not(#q) { grid-area: 2 / 1 / 3 / 2 !important; margin: 0 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .art:not(#q):not(#r) .tag { font-size: 12px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .art:not(#q):not(#r) .tag.n { font-size: 17px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .art:not(#q):not(#r) .tag > small { font-size: 12px !important; line-height: 1.25 !important; margin-top: 3px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > .art[data-scene="votes"]:not(#q):not(#r) { height: calc(var(--lens) - 142px) !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section figcaption > .more { margin-bottom: 4px; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set { gap: 0 !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set :is(b, output) { font-size: 15px !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set small { font-size: 12px !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set input { height: 26px !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set button { font-size: 13px !important; height: 30px !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .rings { width: 100% !important; max-width: 250px !important; justify-self: center !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .say { grid-area: 2 / 1 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .dial > .set:not(#q):not(#r) { grid-area: 1 / 2 / 3 / 3 !important; }
+}
+@media screen and (max-width: 760px) and (orientation: landscape) and (max-height: 500px) {
+  :root { --title: 24px; --lead: 14.5px; --body: 12px; --small: 11.5px; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat { column-gap: 24px !important; row-gap: 6px !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > div > p { line-height: 1.32 !important; margin-bottom: 5px !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set input { height: 22px !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set button { height: 26px !important; line-height: 26px !important; min-height: 0 !important; }
+  .case.case.case.case.case.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x) .body .dial.dial > .set :is(b, output, small) { line-height: 1.15 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section .art:not(#q):not(#r) .tag > small { font-size: 11px !important; line-height: 1.15 !important; }
+  .case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z) .body > section > .plate > .beat > .side > .art[data-wide]:not(#q):not(#r) { width: min(100%, calc((var(--lens) - 112px) * var(--a))) !important; }
+}
+
+/* ROOM TO READ, on a phone held upright. Four clear steps, each further from the next than
+   its own lines are from each other, and lines that run the full width and never end on a word or two. */
+@media screen and (max-width: 899px) and (orientation: portrait) {
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate { padding-block: 48px 60px !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat { row-gap: 24px !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > h2 { line-height: 1.04 !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > p { line-height: 1.52 !important; margin-bottom: 16px !important; text-wrap: pretty !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > p:first-child { line-height: 1.28 !important; margin-bottom: 22px !important; text-wrap: pretty !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > :last-child { margin-bottom: 0 !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > .side { margin-top: 16px !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > .side > figcaption:not(#v) { padding-top: 18px !important; line-height: 1.45 !important; text-wrap: balance !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section .go { margin-top: 24px; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .frame > .say { margin-top: 26px !important; line-height: 1.45 !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .said > p { line-height: 1.1 !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .said > footer { margin-top: 24px !important; line-height: 1.4 !important; }
+}

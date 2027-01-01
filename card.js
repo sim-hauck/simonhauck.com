@@ -173,7 +173,7 @@
     else if (notes.length) { y += (lead ? 52 : 46) * u; rows.forEach((s, k) => put(s, pad, y + k * lh)); y += (rows.length - 1) * lh + 14 * u; }
     else rows.forEach((s, k) => put(s, pad, y + 46 * u + k * lh));
     if (lead) {
-      const size = Math.max((tall ? 14.5 : 15.5) * u, 14.5 * scale); c.font = `400 ${size}px ${face}`; c.letterSpacing = '0px'; c.globalAlpha = .82;
+      const size = Math.max((tall ? 14.5 : 15.5) * u, (H < W * .42 ? 12.5 : 14.5) * scale); c.font = `400 ${size}px ${face}`; c.letterSpacing = '0px'; c.globalAlpha = .82;
       y += (tall ? -8 : 20) * u;
       for (const note of notes) { for (const s of wrap(c, note, clear * (tall ? 1 : .92))) { y += size * 1.42; put(s, pad, y); } y += size * .4; }
       c.globalAlpha = 1; y += 26 * u;
@@ -190,6 +190,10 @@
       if (tall) { if (H - end < H * .46 && shrink > .92) return again(words, shrink - .02); if (H - end < H * .41 && notes.length > 1) return fewer(); }
       else if (last > H - pad - (room ? button + 22 * scale : 0)) { if (shrink > (notes.length ? .74 : .5)) return again(words, shrink - .03); if (notes.length) return fewer(); }
     }
+    // The cards with a button, on the same short glass: the words keep clear of it.
+    else if (room && !tall && H < W * .42 && shrink > .5 && (() => { let last = 0; set(0, (s, x, y) => last = Math.max(last, y)); return last > H - pad * 1.5 - button - 30 * scale; })()) return again(words, shrink - .04);
+    // The top of a case study, on a phone held sideways: everything a little smaller, until it fits.
+    else if (lead && !tall && H < W * .42 && shrink > .5) { let last = 0; set(0, (s, x, y) => last = Math.max(last, y)); if (last > H - pad * 1.75) return again(words, shrink - .04); }
     let from = top;
     if (!tall) { let last = 0; set(0, (s, x, y) => last = Math.max(last, y)); from = Math.max(top, Math.min((H - last) / 2, H - pad - (room ? button + 34 * u : 0) - last)); }
     const y = set(from, () => {});

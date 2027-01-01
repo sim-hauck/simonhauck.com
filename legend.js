@@ -1,6 +1,6 @@
 // Where you are, in the bar above the glass: one notch for each stop, and the
 // name of the current one. The notches never move or change size. Point at one
-// and the name changes in its place. Pressing the name drops down the whole list. The landing page and the case studies share it.
+// and the name changes in its place. Pressing either drops down the whole list, where it was pressed. The landing page and the case studies share it.
 window.notches = (nav, names, go) => {
   const list = nav.querySelector('ul'), links = [...list.children].map(li => li.firstElementChild);
   list.querySelector('.cursor')?.remove(); list.id = 'stops'; links.splice(names.length);
@@ -16,8 +16,14 @@ window.notches = (nav, names, go) => {
   ticks.className = 'ticks'; ticks.append(...names.map(() => document.createElement('i'))); now.append(name, ticks); nav.prepend(now);
   let at = -1, over = -1;
   const say = () => { name.textContent = names[over < 0 ? at : over] ?? ''; };
-  const open = on => { if (on === nav.classList.contains('open')) return; nav.classList.toggle('open', on); now.setAttribute('aria-expanded', on); };
-  now.addEventListener('click', () => open(!nav.classList.contains('open')));
+  const open = on => { if (on === nav.classList.contains('open')) return; nav.classList.toggle('open', on); list.style.removeProperty('left'); now.setAttribute('aria-expanded', on); };
+  // The list opens under the spot that was pressed, or under the notches from a keyboard,
+  // and always stays on the screen.
+  now.addEventListener('click', e => {
+    open(!nav.classList.contains('open')); if (!nav.classList.contains('open')) return;
+    const box = list.getBoundingClientRect(), x = e.detail ? e.clientX - 28 : ticks.getBoundingClientRect().left;
+    list.style.setProperty('left', list.offsetLeft + Math.max(8, Math.min(x, document.documentElement.clientWidth - list.offsetWidth - 8)) - box.left + 'px', 'important');
+  });
   links.forEach((a, i) => {
     for (const e of ['pointerenter', 'focus']) a.addEventListener(e, () => { over = i; say(); });
     for (const e of ['pointerleave', 'blur']) a.addEventListener(e, () => { over = -1; say(); });

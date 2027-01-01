@@ -29,9 +29,9 @@
   // same empty stretch follows before the next. The stretch is padding: Safari drops a
   // margin at the end of a list, and the words used to run into each other there.
   // A computer is wide and short, so the next role is already in sight below.
-  const TIP = .3; let HOLD = .3, GAP = .62;
+  let TIP = .3, HOLD = .3, GAP = .62;
   function measure() {
-    const pane = document.querySelector('.bevel'), glass = { top: parseFloat(getComputedStyle(pane).top), height: pane.offsetHeight }, foot = glass.top + glass.height; lens = glass.height; focus = glass.top + lens * TIP;
+    const pane = document.querySelector('.bevel'), glass = { top: parseFloat(getComputedStyle(pane).top), height: pane.offsetHeight }, foot = glass.top + glass.height; lens = glass.height; TIP = lens < 340 ? .2 : .3; focus = glass.top + lens * TIP;
     [HOLD, GAP] = innerWidth < 900 ? [.3, .62] : [.2, .3];
     for (const s of steps) s.el.style.height = s.el.style.paddingBottom = '';
     for (const s of steps) { const t = s.stay.querySelector('.where, h2'); s.h = s.stay.offsetHeight; s.mark = t.offsetTop + parseFloat(getComputedStyle(t).lineHeight) / 2; }
@@ -59,6 +59,9 @@
   // On a phone only turning it counts: its bars come and go by any amount, untouched.
   const touch = matchMedia('(pointer: coarse)').matches;
   let timer, w = innerWidth, h = innerHeight; addEventListener('scroll', move, { passive: true });
-  addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; measure(); }, 120); });
+  addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; measure(); scrollTo({ top: on ? Math.max(0, scrollY + steps[on].el.getBoundingClientRect().top - steps[on].at) : 0, behavior: 'instant' }); clearTimeout(rest); move(); }, 120); });
+  // Which one you're reading, so turning a phone keeps your place.
+  let on = 0, rest; const mine = () => { if (innerWidth === w) on = Math.max(0, steps.findLastIndex(s => s.el.getBoundingClientRect().top < focus)); };
+  addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(mine, 90); }, { passive: true });
   addEventListener('beforeprint', unwrap); addEventListener('afterprint', () => { wrap(); measure(); });
 })();

@@ -139,8 +139,9 @@
     } else if (wide) {
       // A long set runs in pairs, so the last row or the first stays on its own.
       cols = n > 12 ? 2 : 1; const rows = Math.ceil((n + (cols === 2 ? odd : 0)) / cols), most = h - 2 * (rim + (snug ? 14 : 30));
-      cell = Math.min(cols === 2 ? 76 : 104, ((most + gap) / rows - gap) / .64); const W = cols * cell + (cols - 1) * gap, H = rows * (high(cell) + gap) - gap, right = snug ? 24 : edge;
-      box = [w - right - W, (h - H) / 2, W]; view = [0, 0, w - right - W - (snug ? 12 : 28), h];
+      cell = Math.min(cols === 2 ? 76 : 104, ((most + gap) / rows - gap) / .64); const W = cols * cell + (cols - 1) * gap, H = rows * (high(cell) + gap) - gap, right = 24;
+      // On a phone held sideways the words stand between the picture and the small cards.
+      box = [w - right - W, (h - H) / 2, W]; view = [0, 0, w - right - W - 186, h];
     } else {
       const W = w - 2 * edge, flat = own.filter(p => !p.long), need = Math.min(h * .56, flat.length ? Math.max(...flat.map(p => (w - 2 * (rim + (snug ? 6 : 34))) / p.ratio)) + rim + 34 : h * .56);
       let H; for (cols = Math.min(3, n); ; cols++) { cell = (W - gap * (cols - 1)) / cols; if (cols === 2) cell = Math.min(cell, W * .4); H = Math.ceil(n / cols) * (high(cell) + gap) - gap; if (H <= h - need - 64 - edge - 16 || cols === 8) break; }
@@ -149,7 +150,7 @@
     V.view = view; V.wide = wide;
     nav.style.cssText = `left:${x0 + box[0]}px;top:${y0 + box[1]}px;width:${Math.ceil(box[2]) + 1}px;gap:${gap}px;--cell:${cell}px;--cols:${cols}`; nav.classList.toggle('odd', wide && cols === 2 && !!odd && n > 12);
     
-    line.style.cssText = wide && !snug ? `left:${x0 + box[0]}px;top:${y0 + rim + 24}px;width:${w - edge - box[0]}px` : wide ? `left:${x0 + edge}px;top:${y0 + h}px;line-height:${vh - y0 - h}px` : `left:${x0 + edge}px;top:${y0 + view[3] + 10}px;line-height:44px`;
+    line.style.cssText = wide && !snug ? `left:${x0 + box[0]}px;top:${y0 + rim + 24}px;width:${w - edge - box[0]}px` : wide ? `left:${x0 + view[2] + 12}px;top:${y0 + h / 2}px;width:150px;translate:0 -50%;white-space:normal;text-align:left;font-size:14px;line-height:1.3` : `left:${x0 + edge}px;top:${y0 + view[3] + 10}px;line-height:44px`;
   }
 
   // Some pictures move: a recording of someone using the page. It plays only while
@@ -186,7 +187,7 @@
     // The same piece of glass as on every other page: see lens.js.
     const side = snug ? 6 : Math.max(vw * .056, (vw - 1560) / 2), top = snug ? 50 : 86, foot = snug ? 4 : 16, view = snug ? innerHeight : vh, w = vw - side * 2, h = view - top - foot, rad = snug ? 48 : Math.min(116, Math.max(80, vh * .125));
     V = { vw, vh, dpr, snug, w, h, rad, rim: snug ? 14 : 30, deep: view, bar: top + h / 2 - vh / 2, peek: snug ? 0 : 46, spots: [], lead: document.querySelector('.empty').offsetHeight / vh };
-    const line = V.line = snug ? Math.min(56, Math.max(22, vw * .057)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700;
+    const line = V.line = snug ? Math.min(56, Math.max(22, vw * .057)) : Math.min(104, Math.max(56, vw * .052, rad * .6)), tall = vw < 700 && innerHeight >= innerWidth;
     // The cards, as on the landing page: each the shape of the lens, two across.
     const cols = 2, gap = tall ? 7 : 8, low = 8, rows = Math.ceil(covers.length / cols), room = vh - top - V.peek - (snug ? 40 : 48), cw = Math.floor(Math.min((w - line * 2) * (tall ? .86 : snug ? .8 : .62) / cols - gap, (room - low * (rows - 1)) / rows * w / h) * dpr) / dpr, ch = Math.round(cw * h / w * dpr) / dpr;
     Object.assign(V, { cw, ch, full: w / cw, drop: (top + (vh - V.peek - top) / 2) - (vh / 2 + V.bar) });
@@ -403,11 +404,11 @@
     main.addEventListener('pointermove', e => { main.style.cursor = under(e) === -1 ? 'zoom-out' : 'default'; });
     // On a phone only turning it counts: its bars come and go by any amount, untouched.
     const touch = matchMedia('(pointer: coarse)').matches;
-    let w = innerWidth, h = innerHeight, timer;
+    let w = innerWidth, h = innerHeight, timer, turned = false, kept = null;
     // When the address bar slides away the glass grows into the room it leaves, once
     // the page has come to rest.
     const grow = () => { clearTimeout(timer); timer = setTimeout(() => { if (!V.snug || innerHeight === V.deep) return; if (flying || ticking) return grow(); measure(); }, 180); };
-    addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { const pic = here(); shown = null; measure(); scrollTo({ top: pic === null ? 0 : stops.find(s => s.pic === pic).el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); }, 120); });
+    addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return turned || grow(); if (!turned) kept = here(); turned = true; w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { turned = false; const pic = kept; shown = null; measure(); scrollTo({ top: pic === null ? 0 : stops.find(s => s.pic === pic).el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); }, 120); });
     for (const p of names.map((_, k) => pics.find(p => p.of === k)).concat(pics)) { while (flying || ticking) await new Promise(r => setTimeout(r, 120)); await load(p); } // the first of each, then the rest
   });
 })();
