@@ -2941,3 +2941,12 @@ body main .reel.reel.reel, body main .reel.reel.reel > button { pointer-events: 
   .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > p { text-wrap: pretty !important; }
   .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > p:first-child { text-wrap: balance !important; }
 }
+
+/* ---- TWO WIDE PICTURES ---- side by side on a wide screen, one above the other on a phone held upright, so the words in them can be read. */
+@media screen and (min-width: 900px) {
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .frame.row.pile:not(#q):not(#r) > .shots { grid-column: 1 / -1 !important; }
+}
+@media screen and (max-width: 899px) and (orientation: portrait) {
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .frame.row.pile:not(#q):not(#r) > .shots { flex-direction: column !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .frame.row.pile:not(#q):not(#r) > .shots > img { flex: none !important; width: 100% !important; }
+}

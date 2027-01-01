@@ -315,7 +315,7 @@
     if (flying || !V) return;
     const out = to < 0, land = () => { flying = false; glint = 0; scrollTo({ top: out ? 0 : stops[to].el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); wake(); };
     const down = !out && V.up < .1; if (still.matches) return land();
-    const { up, pos, off } = V, from = up > .1 ? Math.round(pos) : to, next = out ? from : to, goal = out ? 0 : 1, across = up > .9 && !out;
+    const { up, pos, off } = V, from = up > .1 || out ? clamp(Math.round(pos), 0, stops.length - 1) : to, next = out ? from : to, goal = out ? 0 : 1, across = up > .9 && !out;
     const time = lifting ?? (back ? 380 : across ? 860 : 1300), start = performance.now(); let then = start;
     flying = true; reseed(out || up < .1); roll(-1);
     requestAnimationFrame(function step(now) {
