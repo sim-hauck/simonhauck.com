@@ -5,6 +5,8 @@
 (() => {
   const canvas = document.querySelector('#glass'), main = document.querySelector('main'), shots = [...document.querySelectorAll('.stop')], covers = [...document.querySelectorAll('.covers button')], gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   if (!gl) { document.body.classList.add('plain'); return; }
+  // A phone may take the graphics away, from a page left in the background for one. Once they're back, start over.
+  gl.canvas.addEventListener('webglcontextlost', e => e.preventDefault()); gl.canvas.addEventListener('webglcontextrestored', () => location.reload());
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
   const names = covers.map(b => b.querySelector('b').textContent);

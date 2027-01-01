@@ -5,6 +5,8 @@
   const canvas = document.querySelector('#glass'), links = [...document.querySelectorAll('.stop a')];
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   if (!gl) return;
+  // A phone may take the graphics away, from a page left in the background for one. Once they're back, start over.
+  gl.canvas.addEventListener('webglcontextlost', e => e.preventDefault()); gl.canvas.addEventListener('webglcontextrestored', () => location.reload());
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // The sheet has one card per section. The case studies share a card: a stack,
   // with a cover on top, dealt off one at a time as you scroll.

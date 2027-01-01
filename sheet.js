@@ -154,16 +154,21 @@
     main.after(nav); // out of the page, which is cut off below the glass on an iPhone and would take the bar with it
     const mark = notches(nav, titles, visit);
     const say = () => { if (rise < 1 || flying) return; const end = scrollY + innerHeight >= root.scrollHeight - 4; here = end ? stops.length - 1 : Math.max(0, stops.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * (main.classList.contains('journey') ? .6 : .45))); mark(here); pager.set(true, here, titles); };
-    mark(0); pager.set(true, 0, titles); addEventListener('scroll', say, { passive: true });
+    mark(0); pager.set(root.classList.contains('came'), 0, titles); body.append(pager.nav); addEventListener('scroll', say, { passive: true });
   }
 
   const drawn = () => new Promise(done => { const by = performance.now() + 1800; (function look() { if ([...document.querySelectorAll('.art')].every(a => a.dataset.print || a.querySelector('canvas')?.width > 1) || performance.now() > by) done(); else setTimeout(look, 30); })(); });
-  const seen = heroReady;
+  // Your place is noted each time the page comes to rest. A phone short of memory drops a
+  // page and loads it again without a word, and it should come back as it was, not zoomed out.
+  const note = () => history.replaceState({ y: scrollY }, ''); let noting; history.scrollRestoration = 'manual';
+  addEventListener('pagehide', note); addEventListener('scroll', () => { clearTimeout(noting); noting = setTimeout(note, 300); }, { passive: true });
+  const way = performance.getEntriesByType('navigation')[0]?.type, kept = way === 'back_forward' || way === 'reload' ? history.state?.y : undefined, seen = heroReady;
   Promise.race([Promise.all([document.fonts.ready, drawn(), seen]), new Promise(r => setTimeout(r, 2200))]).then(() => {
-    body.append(around, ...(pager ? [pager.nav] : [])); build(); body.classList.add('sheeted');
+    body.append(around); build(); body.classList.add('sheeted');
     // Arriving at the top: show the small screens, then let the lens rise.
-    const fresh = scrollY < 4 && !location.hash && !still.matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
-    if (fresh) { rise = 0; alone(); draw(middle()); pager?.set(false, here, titles); root.classList.remove('wait'); window.calm(root.classList.contains('came') ? 340 : 600).then(() => { if (rise === 0 && !flying) fly(true); }); }
-    else { draw(); root.classList.remove('wait'); }
+    if (kept !== undefined) scrollTo({ top: kept, behavior: 'instant' });
+    const fresh = kept === undefined && scrollY < 4 && !location.hash && !still.matches;
+    if (fresh) { rise = 0; alone(); draw(middle()); pager?.set(root.classList.contains('came'), here, titles); root.classList.remove('wait'); window.calm(root.classList.contains('came') ? 340 : 600).then(() => { if (rise === 0 && !flying) fly(true); }); }
+    else { draw(); pager?.set(true, here, titles); root.classList.remove('wait'); }
   });
 })();

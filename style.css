@@ -85,7 +85,10 @@ ul, ol { list-style: none; padding: 0; }
    the links underneath, one screen each, lined up with the lens. */
 .home { background: #3462c2; color: #fff; }
 .home .top { position: fixed; inset: 0 0 auto; background: none; }
-.glass .top { padding-inline: var(--line); }
+/* The same edge the glass works out for itself (lens.js), so the bar is in place before it has. */
+.home { --line: calc(6px + clamp(22px, 5.7vw, 56px)); }
+@media screen and (min-width: 900px) { .home { --line: calc(max(5.6vw, (100vw - 1560px) / 2) + clamp(56px, max(5.2vw, clamp(80px, 12.5svh, 116px) * .6), 104px)); } }
+.home .top, .glass .top { padding-inline: var(--line); }
 .home .top > a:hover, .home .menu summary:hover { color: inherit; }
 #glass { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; }
 html.snaps { scroll-snap-type: y proximity; }
@@ -762,7 +765,7 @@ html.dark { background: #0b0c0e; scrollbar-color: #55575e #0b0c0e; }
 
 /* The small screens behind the lens (sheet.js). */
 .around { position: fixed; z-index: 1; inset: 0; height: calc(100% + 200px); overflow: hidden; background: #0b0c0e; cursor: zoom-out; user-select: none; -webkit-user-select: none; }
-.sheet { position: absolute; inset: 0; will-change: transform; }
+.sheet { position: absolute; inset: 0; }
 .mini { position: absolute; overflow: hidden; border-radius: 6px; background: #1b1c21; cursor: zoom-in; }
 .case:not(.resume) .mini { background: none; } /* its card has its own corners */
 .shell { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
@@ -775,7 +778,7 @@ body.sheeted::after { box-shadow: none; }
 .legend { transition: opacity .3s; }
 .away .legend { opacity: 0; pointer-events: none; }
 .away { overflow-x: clip; }
-.wait body > :not(.top) { opacity: 0; animation: show 0s 3s forwards; }
+.wait body > :not(.top, .pager, .legend) { opacity: 0; animation: show 0s 3s forwards; }
 @keyframes show { to { opacity: 1; } }
 @media print { .wait body > * { opacity: 1 !important; } }
 
@@ -2775,4 +2778,41 @@ html::-webkit-scrollbar { display: none; }
   html.held .case .hero.hero { outline-offset: 0; }
   /* Nothing that lies over the page may catch the finger that scrolls it. */
   html.held > body:not(.away) > :is(.around, .trail) { pointer-events: none; }
+}
+
+/* The bar stays exactly where it is from one screen to the next. All of it is fixed, none of
+   it scrolls along and gets put back. Where you are takes the place of the name as the
+   lens comes down, and arriving from another page it's simply there. */
+@media screen {
+  body.case { padding-top: var(--top); }
+  body.case > .top.top { position: fixed; inset: 0 0 auto; }
+  html.wait:not(.came) .legend { opacity: 0; }
+  :is(.away, .wait body) > .top.top.deep ~ .legend, .leaving .top.top.deep ~ .legend { opacity: 1 !important; visibility: visible !important; }
+  html.came .pager, html.leaving .pager { transition: none; }
+}
+@media screen and (max-width: 899px) {
+  .top.top > a { transition: opacity .25s .1s, visibility 0s .1s; }
+  html.came body.case > .top.top > a { opacity: 0; visibility: hidden; transition: none; }
+  .home:not(.glass) .legend { max-width: 100%; margin: 0; overflow: hidden; }
+}
+
+/* ONE LINE-UP TO A SLIDE, on a phone. A cream slide hangs everything on the two edges of its
+   text: heading, sentences, a figure as wide as the sentences, and its caption. A black or
+   coloured slide has no sentences, so everything on it is centred. */
+@media screen and (max-width: 899px) {
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate { padding-bottom: 44px !important; }
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side > :is(img, .art:not([data-scene="middle"])) { width: 100% !important; max-width: none !important; }
+  /* A tall picture sits whole on a panel of its own paper, so its edges line up like the rest. */
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side > img:is([src*="empathy"], [src*="lobby"], [src*="themes"], [src*="meme"]) { height: 236px !important; object-fit: contain; background: var(--paper, #fff); padding-block: 8px; }
+  .side > img[src*="lobby"] { --paper: #f5f2e7; } .side > img[src*="meme"] { --paper: #131313; }
+  .case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side > figcaption:not(#x):not(#y):not(#z) { margin-inline: 0 !important; max-width: none !important; text-align: left !important; text-wrap: pretty !important; }
+  /* The bold line breaks into even lines, rather than leaving a short one in the middle. */
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > div > p:first-child { text-wrap: balance !important; }
+}
+@media screen and (max-width: 899px) {
+  .case.book.book:not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .plate > .beat > .side > img[src*="lobby"] { padding-block: 0; background: linear-gradient(#fffaee 0%, #fefaee 12.5%, #fefbee 25%, #fefbec 37.5%, #fcfaeb 50%, #fbf9ea 62.5%, #fbf9ea 75%, #faf7e8 87.5%, #f7f4e6 100%) 0 0 / 50% 100% no-repeat, linear-gradient(#f3f0e7 0%, #f1eee6 12.5%, #efede1 25%, #eeecdf 37.5%, #ebeadd 50%, #ececde 62.5%, #e9e9d9 75%, #e7e7d8 87.5%, #e5e4d2 100%) 100% 0 / 50% 100% no-repeat; }
+}
+@media screen and (max-width: 899px) {
+  /* A short caption used to shrink to its words and stay on the left. */
+  .case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .frame > .say:not(#x):not(#y):not(#z) { width: 100% !important; max-width: none !important; justify-self: stretch !important; }
 }

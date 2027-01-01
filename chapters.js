@@ -166,10 +166,8 @@
       shell.style.top = old - shell.querySelector(CARD).getBoundingClientRect().top + 'px';
     }
     now = i; show(i); scrollTo({ top: last ? end() : at, behavior: 'instant' }); told();
-    // On a phone the next chapter is always right beside this one, and the glass barely
-    // lifts. Drawing back far enough to see both looked as if the lens had closed.
-    const shell = trail.firstChild, b = spot(i, scrollY), dx = V.tall ? Math.sign(i - was) * (V.w + 24) : (b[0] - a[0]) / V.s, dy = V.tall ? 0 : (b[1] - a[1]) / V.s, far = Math.hypot(dx / V.w, dy / V.h), low = V.tall ? .92 : clamp(1.15 / far, .3, .82), top = shell?.offsetTop ?? 0;
-    run(V.tall ? 620 : 820 + Math.min(far, 5) * 70, t => {
+    const shell = trail.firstChild, b = spot(i, scrollY), dx = (b[0] - a[0]) / V.s, dy = (b[1] - a[1]) / V.s, far = Math.hypot(dx / V.w, dy / V.h), low = clamp(1.15 / far, .3, .82), top = shell?.offsetTop ?? 0;
+    run(820 + Math.min(far, 5) * 70, t => {
       const p = ease(t), arc = Math.sin(Math.PI * p), m = low ** arc * (1 - LIFT * held * (1 - p) ** 3), doc = scrollY + V.cy;
       put(page, (1 - p) * dx * m + V.cx * (1 - m), (1 - p) * dy * m + V.cy + scrollY - doc * m, m);
       if (shell) { shell.style.transformOrigin = `${V.cx}px ${V.cy - top}px`; shell.style.transform = `translate(${-p * dx * m}px,${-p * dy * m}px) scale(${m})`; }
@@ -280,15 +278,20 @@
   const rest = async () => { for (const i of chapters.map((_, k) => k).sort((a, b) => Math.abs(a - now) - Math.abs(b - now))) await ready(i); };
 
   const drawn = () => new Promise(done => { const by = performance.now() + 1800; (function look() { if ([...document.querySelectorAll('.art')].every(a => a.dataset.print || a.querySelector('canvas')?.width > 1) || performance.now() > by) done(); else setTimeout(look, 30); })(); });
-  history.scrollRestoration = 'manual'; addEventListener('pagehide', () => history.replaceState({ y: scrollY }, ''));
+  // Your place is noted each time the page comes to rest. A phone short of memory drops a
+  // page and loads it again without a word, and it should come back as it was, not zoomed out.
+  const note = () => history.replaceState({ y: scrollY }, ''); let noting; history.scrollRestoration = 'manual';
+  addEventListener('pagehide', note); addEventListener('scroll', () => { clearTimeout(noting); noting = setTimeout(note, 300); }, { passive: true });
   const kind = performance.getEntriesByType('navigation')[0]?.type, [asked, part] = holds(), kept = kind === 'back_forward' || kind === 'reload' ? history.state?.y : undefined; now = Math.max(0, asked);
+  // The bar is complete from the start, and comes from another page as it was left there.
+  const came = root.classList.contains('came'); mark(now); pager.set(came, now, titles); body.append(pager.nav);
   Promise.race([Promise.all([document.fonts.ready, drawn(), heroReady, ready(now)]), new Promise(r => setTimeout(r, 2200))]).then(async () => {
-    body.append(around, pager.nav, trail); // the trail stays on the page, empty: putting it in and out is slow
-    scrollTo({ top: 0, behavior: 'instant' }); build(); body.classList.add('sheeted', 'chaptered'); root.classList.add('chapters'); show(now); told();
+    body.append(around, trail); // the trail stays on the page, empty: putting it in and out is slow
+    scrollTo({ top: 0, behavior: 'instant' }); build(); body.classList.add('sheeted', 'chaptered'); root.classList.add('chapters'); show(now);
     scrollTo({ top: Math.min(kept ?? (part && part !== chapters[now].parts[0] ? down(part) : 0), end()), behavior: 'instant' });
     // Arriving at the top: show the small sheet, then let the lens rise.
-    const came = root.classList.contains('came'), fresh = (came || asked < 0) && kept === undefined && !still.matches;
-    if (fresh) { rise = 0; draw(); pager.set(false, now, titles); root.classList.remove('wait'); window.calm(came ? 340 : 600).then(() => { if (rise === 0 && !busy) zoom(1); }); } else { draw(); root.classList.remove('wait'); }
+    const fresh = (came || asked < 0) && kept === undefined && !still.matches;
+    if (fresh) { rise = 0; draw(); pager.set(came, now, titles); root.classList.remove('wait'); window.calm(came ? 340 : 600).then(() => { if (rise === 0 && !busy) zoom(1); }); } else { draw(); told(); root.classList.remove('wait'); }
     rest();
   });
 })();

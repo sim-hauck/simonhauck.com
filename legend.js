@@ -43,6 +43,7 @@ window.tools = (label, { step, zoom, all, beyond }) => {
   });
   const word = document.createElement('span'); lens.append(word);
   const set = (up, i, names, here = names[i]) => {
+    if (document.documentElement.classList.contains('leaving')) return; // the bar holds still from one page to the next
     const now = `${up} ${i} ${here}`; if (now === state) return; state = now;
     nav.classList.toggle('out', !up); document.querySelector('.top').classList.toggle('deep', up); back.disabled = !i; on.disabled = !beyond && i === names.length - 1;
     back.setAttribute('aria-label', i ? 'Back to ' + names[i - 1] : 'Back'); on.setAttribute('aria-label', on.disabled ? 'Next' : i === names.length - 1 ? 'Next project, ' + beyond : 'Next, ' + names[i + 1]);
