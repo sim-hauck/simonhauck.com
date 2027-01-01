@@ -119,11 +119,15 @@
     const m = V.s ** (1 - ease(rise)), r = (m - V.s) / (1 - V.s), [sx, sy] = spot(now, scrollY), doc = scrollY + V.cy;
     put(page, mix(sx, V.cx, r) - V.cx * m, mix(sy, V.cy, r) + scrollY - doc * m, m);
   }
+  // While the glass moves the page is shrunk, which leaves it with a long empty tail. A
+  // trackpad or a finger still coasting could carry on into that, so the page is held where
+  // it will be set down, and checked again once it's there.
+  const keep = y => { if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'instant' }); };
   function run(time, step, done) {
-    busy = true; if (still.matches) { step(1); busy = false; return done?.(); }
+    const at = scrollY; busy = true; if (still.matches) { step(1); busy = false; return done?.(); }
     // The clock starts once the first frame is drawn, so getting ready never eats into the move.
     let start = 0, ready = 0; step(0);
-    requestAnimationFrame(function tick(t) { if (ready++ < 2) { start = t; return requestAnimationFrame(tick); } const k = clamp((t - start) / time); step(k); if (k < 1) requestAnimationFrame(tick); else { busy = false; done?.(); } });
+    requestAnimationFrame(function tick(t) { if (ready++ < 2) { keep(at); start = t; return requestAnimationFrame(tick); } const k = clamp((t - start) / time); keep(at); step(k); if (k < 1) requestAnimationFrame(tick); else { busy = false; done?.(); keep(Math.min(at, end())); } });
   }
   // Putting the glass down is one movement: the bend follows how high the glass is,
   // so it builds, eases away and is flat the moment the glass touches.
@@ -185,7 +189,7 @@
   function strain(to) {
     goal = clamp(to); if (pulling || still.matches) return; pulling = true;
     requestAnimationFrame(function step() {
-      if (busy || rise < 1) { pulling = false; return; }
+      if (busy || !V || rise < 1) { pulling = false; if (!V) pull = goal = 0; return; }
       pull += (goal - pull) * .2; if (Math.abs(goal - pull) < .002) pull = goal;
       const m = 1 - LIFT * pull; if (pull) put(page, V.cx * (1 - m), V.cy + scrollY - (scrollY + V.cy) * m, m); else settle();
       if (pull !== goal || goal) requestAnimationFrame(step); else pulling = false;
@@ -281,7 +285,7 @@
   // Your place is noted each time the page comes to rest. A phone short of memory drops a
   // page and loads it again without a word, and it should come back as it was, not zoomed out.
   const note = () => history.replaceState({ y: scrollY }, ''); let noting; history.scrollRestoration = 'manual';
-  addEventListener('pagehide', note); addEventListener('scroll', () => { clearTimeout(noting); noting = setTimeout(note, 300); }, { passive: true });
+  addEventListener('pagehide', note); addEventListener('scroll', () => { clearTimeout(noting); noting = setTimeout(() => { if (!busy && rise === 1 && scrollY > end() + 1) keep(end()); note(); }, 300); }, { passive: true });
   const kind = performance.getEntriesByType('navigation')[0]?.type, [asked, part] = holds(), kept = kind === 'back_forward' || kind === 'reload' ? history.state?.y : undefined; now = Math.max(0, asked);
   // The bar is complete from the start, and comes from another page as it was left there.
   const came = root.classList.contains('came'); mark(now); pager.set(came, now, titles); body.append(pager.nav);
