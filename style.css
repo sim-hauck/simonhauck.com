@@ -2927,3 +2927,17 @@ body main .reel.reel.reel, body main .reel.reel.reel > button { pointer-events: 
   .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .said > p { line-height: 1.1 !important; }
   .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .said > footer { margin-top: 24px !important; line-height: 1.4 !important; }
 }
+
+/* A phone's screen beside the words: whole, on a panel of its own dark grey, as wide as any other figure on a phone. */
+@media screen { .side > img:is([src*="default"], [src*="reset"]) { --paper: #121212; } .side > img[src*="journey"] { --paper: #1d1d1d; } }
+@media screen and (max-width: 899px) and (orientation: portrait) {
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > .side > img:is([src*="spotify/default"], [src*="spotify/reset"]):not(#v) { width: 100% !important; height: 430px !important; object-fit: contain; background: var(--paper); padding-block: 12px; }
+}
+/* Several screens in a row, as large on a computer as the single ones. */
+@media screen and (min-width: 900px) {
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .frame.row:not(#q):not(#r) > .shots { grid-column: 2 / 12 !important; width: min(100%, calc((var(--lens) - 130px) * var(--r))) !important; max-width: none !important; margin-inline: auto !important; justify-self: center !important; }
+}
+@media screen and (min-width: 900px), screen and (orientation: landscape) {
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > p { text-wrap: pretty !important; }
+  .case.case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g):not(#x):not(#y):not(#z):not(#w) .body > section > .plate > .beat > div > p:first-child { text-wrap: balance !important; }
+}
