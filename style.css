@@ -2816,3 +2816,29 @@ html::-webkit-scrollbar { display: none; }
   /* A short caption used to shrink to its words and stay on the left. */
   .case.case.case.case.case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f):not(#g) .body > section > .frame > .say:not(#x):not(#y):not(#z) { width: 100% !important; max-width: none !important; justify-self: stretch !important; }
 }
+
+/* THE PRODUCT, LARGER. Product screens in every case study take ten columns, up to the height of the glass. */
+@media screen and (min-width: 900px) {
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body > section > .frame:not(.row) { --wide: min(100%, calc((var(--lens) - 130px) * var(--r, 1.6))); }
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.themes { --wide: min(100%, calc((var(--lens) - 190px) * 1.6)); }
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body > section > .frame.compare { --wide: min(100%, calc((var(--lens) - 170px) * var(--r, 1.6))); }
+  .case.book.book:not(.resume):not(#a#b#c#d):not(#e):not(#f) .body > section > .frame:not(.row) > :is(.shots, .say) { grid-column: 2 / 12 !important; }
+}
+/* A clip, with its line and its pause button. */
+.reel { position: relative; overflow: hidden; border-radius: 12px; }
+.reel > :is(img, video) { display: block; width: 100%; height: auto; }
+.reel > video { position: absolute; inset: 0; height: 100%; object-fit: fill; opacity: 0; }
+.reel.on > video { opacity: 1; }
+.shell .reel > video { display: none; }
+body main .reel.reel.reel > :is(video, button) { z-index: 6 !important; }
+body main .reel.reel.reel, body main .reel.reel.reel > button { pointer-events: auto !important; }
+.reel > button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: #111; cursor: pointer; display: grid; place-items: center; }
+.reel > button svg { width: 64px; height: 64px; padding: 18px; border-radius: 50%; background: #fff; fill: currentColor; opacity: 0; transition: opacity .2s; }
+.reel.held > button svg { opacity: 1; }
+@media screen and (max-width: 899px) { .clip .reel, .clip .track { margin-inline: -6px; } }
+.track { display: block; height: 2px; margin-top: 14px; background: rgb(255 255 255 / .22); }
+.track > b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+/* The way to the live product. */
+.case.book .beat .go { display: inline-block; margin-top: 10px; padding: 16px 24px; background: var(--ground); color: #111; font-size: var(--body); font-weight: 500; line-height: 1.2; text-decoration: none; transition: background .2s, color .2s; }
+.case.book .beat .go:is(:hover, :focus-visible) { background: #111; color: #fff; }
+@media screen and (max-width: 899px) { .case.book .beat .go { display: block; margin-top: 16px; text-align: center; } }

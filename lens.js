@@ -223,7 +223,7 @@
   // Normally the scroll says where we are. In flight, all of it is given.
   function draw(s, flight) {
     const { vw, vh, dpr, h } = V, rise = flight ? flight.rise : clamp(s / V.lead), full = V.full, cy = V.cy = vh / 2 + V.bar;
-    const pos = flight ? flight.pos : place(s), a = spot(Math.floor(pos)), b = spot(Math.min(links.length - 1, Math.ceil(pos))), go = ease(rise);
+    const pos = flight ? flight.pos : Math.min(links.length - 1, place(s)), a = spot(Math.floor(pos)), b = spot(Math.min(links.length - 1, Math.ceil(pos))), go = ease(rise);
     // The sheet starts centred, then pans until the slide is under the glass.
     const pan = V.pan = flight ? flight.pan : [0, 1].map(k => mix(([V.across, V.down][k] - 1) / 2, mix(a[k], b[k], pos % 1), go));
     // The glass comes up at life size, and the picture swells as it settles.

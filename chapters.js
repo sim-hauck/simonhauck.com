@@ -230,7 +230,7 @@
   let held = false, fill, high = 0, onward = false;
   const finish = () => {
     clearTimeout(fill); if (!onward || held) return;
-    fill = setTimeout(() => { if (held || busy || rise < 1 || !V.tall || !next?.offsetHeight || now < chapters.length - 1) return; const left = end() - scrollY; if (left > 2 && left < next.offsetHeight * .66) scrollTo({ top: end(), behavior: still.matches ? 'instant' : 'smooth' }); }, 90);
+    fill = setTimeout(() => { if (!V || held || busy || rise < 1 || !V.tall || !next?.offsetHeight || now < chapters.length - 1) return; const left = end() - scrollY; if (left > 2 && left < next.offsetHeight * .66) scrollTo({ top: end(), behavior: still.matches ? 'instant' : 'smooth' }); }, 90);
   };
   addEventListener('touchstart', () => { held = true; clearTimeout(fill); }, { passive: true });
   for (const e of ['touchend', 'touchcancel']) addEventListener(e, () => { held = false; finish(); }, { passive: true });

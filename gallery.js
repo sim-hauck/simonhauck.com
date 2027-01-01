@@ -269,7 +269,7 @@
   // all the cards, 1 is a picture under the glass. On the way the lens comes down on
   // the card, and before it has quite landed the picture slides in after it.
   function draw(s, flight) {
-    const { vw, vh, dpr, w, h } = V, up = V.up = flight ? flight.up : clamp(s / V.lead), rise = clamp(up / .62), into = ease(clamp((up - .56) / .44)), cy = V.cy = vh / 2 + V.bar, go = ease(rise), pos = flight ? flight.pos : place(s);
+    const { vw, vh, dpr, w, h } = V, up = V.up = flight ? flight.up : clamp(s / V.lead), rise = clamp(up / .62), into = ease(clamp((up - .56) / .44)), cy = V.cy = vh / 2 + V.bar, go = ease(rise), pos = flight ? flight.pos : Math.min(stops.length - 1, place(s));
     const a = stops[flight ? flight.from : Math.floor(pos)], b = stops[flight ? flight.to : Math.min(stops.length - 1, Math.ceil(pos))], part = flight ? flight.part : pos % 1, other = a.pic !== b.pic;
     const home = [0, -V.drop], pan = V.pan = [0, 1].map(k => mix(home[k], V.spots[open][k], flight ? flight.pan : ease(clamp(up * 2)))), zoom = V.full ** go, slide = going * -.3 * (1 - lamp) * (+document.documentElement.style.getPropertyValue('--way') || 1), fall = (V.deep + 14 + h / 2 - cy) * (1 - rise) ** 2 / zoom, off = V.off = !flight ? 0 : flight.pull === undefined ? flight.off ?? 0 : flight.pull - fall, ly = V.ly = cy + fall + off;
     V.up = up; V.pos = pos;
