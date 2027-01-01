@@ -100,8 +100,9 @@
   const hole = dy => { const { vw, vh } = V, x = V.x + 1, w = V.w - 2, h = V.h - 2, r = V.r - 1, t = V.y + 1 + dy; return `path(evenodd,"M-9 -9H${vw + 9}V${vh + 200}H-9ZM${x + r} ${t}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${t + r}V${t + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${t + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${t + h - r}V${t + r}A${r} ${r} 0 0 1 ${x + r} ${t}Z")`; };
   // Where the middle of the lens is on the sheet, at chapter i scrolled to y.
   const spot = (i, y) => [chapters[i].x + V.w * V.s / 2, chapters[i].y + (y + V.h / 2) * V.s];
-  const put = (els, x, y, m) => els.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; }), trimmed = () => window.trim?.();
-  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); window.trim?.(); };
+  const put = (els, x, y, m) => els.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; });
+  const shown = on => { sheet.style.opacity = on; sheet.style.visibility = on ? '' : 'hidden'; }; // unseen, it costs a phone nothing
+  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); };
   const light = at => window.sway?.(28 * (at ?? now + scrollY / Math.max(1, end())) / chapters.length - (1 - rise) * 12);
 
   // Only the pieces of glass move. A value on the page itself would restyle all of it, every frame.
@@ -111,12 +112,12 @@
   // moves: the page grows out of its own small column.
   function draw() {
     light(); const up = rise === 1, dy = (V.vh + 14 - V.y) * (1 - rise) ** 2;
-    lower(dy); around.style.clipPath = hole(dy); body.classList.toggle('away', !up); sheet.style.opacity = 1 - clamp(rise * 1.5 - .5);
+    lower(dy); around.style.clipPath = hole(dy); body.classList.toggle('away', !up); shown(1 - clamp(rise * 1.5 - .5));
     if (up) return settle();
     // The slide keeps step with the zoom, so the words go straight to their place and
     // never drift past it.
     const m = V.s ** (1 - ease(rise)), r = (m - V.s) / (1 - V.s), [sx, sy] = spot(now, scrollY), doc = scrollY + V.cy;
-    put(page, mix(sx, V.cx, r) - V.cx * m, mix(sy, V.cy, r) + scrollY - doc * m, m); trimmed();
+    put(page, mix(sx, V.cx, r) - V.cx * m, mix(sy, V.cy, r) + scrollY - doc * m, m);
   }
   function run(time, step, done) {
     busy = true; if (still.matches) { step(1); busy = false; return done?.(); }
@@ -165,13 +166,15 @@
       shell.style.top = old - shell.querySelector(CARD).getBoundingClientRect().top + 'px';
     }
     now = i; show(i); scrollTo({ top: last ? end() : at, behavior: 'instant' }); told();
-    const shell = trail.firstChild, b = spot(i, scrollY), dx = (b[0] - a[0]) / V.s, dy = (b[1] - a[1]) / V.s, far = Math.hypot(dx / V.w, dy / V.h), low = clamp(1.15 / far, .3, .82), top = shell?.offsetTop ?? 0;
-    run(820 + Math.min(far, 5) * 70, t => {
+    // On a phone the next chapter is always right beside this one, and the glass barely
+    // lifts. Drawing back far enough to see both looked as if the lens had closed.
+    const shell = trail.firstChild, b = spot(i, scrollY), dx = V.tall ? Math.sign(i - was) * (V.w + 24) : (b[0] - a[0]) / V.s, dy = V.tall ? 0 : (b[1] - a[1]) / V.s, far = Math.hypot(dx / V.w, dy / V.h), low = V.tall ? .92 : clamp(1.15 / far, .3, .82), top = shell?.offsetTop ?? 0;
+    run(V.tall ? 620 : 820 + Math.min(far, 5) * 70, t => {
       const p = ease(t), arc = Math.sin(Math.PI * p), m = low ** arc * (1 - LIFT * held * (1 - p) ** 3), doc = scrollY + V.cy;
       put(page, (1 - p) * dx * m + V.cx * (1 - m), (1 - p) * dy * m + V.cy + scrollY - doc * m, m);
-      if (shell) { shell.style.transformOrigin = `${V.cx}px ${V.cy - top}px`; shell.style.transform = `translate(${-p * dx * m}px,${-p * dy * m}px) scale(${m})`; } trimmed();
-      sheet.style.opacity = V.tall ? 0 : clamp(arc * 1.4) * clamp((1 - low) * 1.6); light(mix(was, i, p)); window.stir?.(arc * Math.sign(i - was), [dx, dy]); window.slip?.(near(t), 0);
-    }, () => { settle(); trail.replaceChildren(); sheet.style.opacity = 0; window.stir?.(0); if (document.activeElement === body || nav.contains(document.activeElement)) { main.tabIndex = -1; main.focus({ preventScroll: true }); } });
+      if (shell) { shell.style.transformOrigin = `${V.cx}px ${V.cy - top}px`; shell.style.transform = `translate(${-p * dx * m}px,${-p * dy * m}px) scale(${m})`; }
+      shown(V.tall ? 0 : clamp(arc * 1.4) * clamp((1 - low) * 1.6)); light(mix(was, i, p)); window.stir?.(arc * Math.sign(i - was), [dx, dy]); window.slip?.(near(t), 0);
+    }, () => { settle(); trail.replaceChildren(); shown(0); window.stir?.(0); if (document.activeElement === body || nav.contains(document.activeElement)) { main.tabIndex = -1; main.focus({ preventScroll: true }); } });
   }
 
   // Leaving a chapter takes some effort, so you can rest at its end. You have to
@@ -186,7 +189,7 @@
     requestAnimationFrame(function step() {
       if (busy || rise < 1) { pulling = false; return; }
       pull += (goal - pull) * .2; if (Math.abs(goal - pull) < .002) pull = goal;
-      const m = 1 - LIFT * pull; if (pull) put(page, V.cx * (1 - m), V.cy + scrollY - (scrollY + V.cy) * m, m), trimmed(); else settle();
+      const m = 1 - LIFT * pull; if (pull) put(page, V.cx * (1 - m), V.cy + scrollY - (scrollY + V.cy) * m, m); else settle();
       if (pull !== goal || goal) requestAnimationFrame(step); else pulling = false;
     });
   }
@@ -262,22 +265,30 @@
 
   // Everything has to be on the page to be measured and copied.
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // On a phone only turning it counts: its bars come and go by any amount, untouched.
+  const phone = matchMedia('(pointer: coarse)').matches;
   let w = innerWidth, h = innerHeight, timer;
   // The glass follows the address bar as it slides away; the page stays as it is.
   const fit = () => { if (!V) return; V.vh = innerHeight; V.h = document.querySelector('.bevel').offsetHeight; V.cy = V.y + V.h / 2; if (!busy) draw(); };
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return fit(); clearTimeout(timer); timer = setTimeout(async () => {
+  addEventListener('resize', () => { if (innerWidth === w && (phone || Math.abs(innerHeight - h) < 120)) return fit(); clearTimeout(timer); timer = setTimeout(async () => {
     if (busy) return dispatchEvent(new Event('resize')); w = innerWidth; h = innerHeight; const part = scrollY / Math.max(1, end()); V = null; rise = 1; lower(0); settle(); show(null); await frame(); build(); show(now); scrollTo({ top: part * end(), behavior: 'instant' }); draw();
   }, 200); });
+
+  // Every picture is fetched and unpacked before it's reached: the chapter being opened
+  // before the lens comes down, then the others, one at a time, nearest first.
+  const ready = i => Promise.all(chapters[i].parts.flatMap(s => [...s.querySelectorAll('img')]).map(n => { n.loading = 'eager'; return n.decode().catch(() => 0); }));
+  const rest = async () => { for (const i of chapters.map((_, k) => k).sort((a, b) => Math.abs(a - now) - Math.abs(b - now))) await ready(i); };
 
   const drawn = () => new Promise(done => { const by = performance.now() + 1800; (function look() { if ([...document.querySelectorAll('.art')].every(a => a.dataset.print || a.querySelector('canvas')?.width > 1) || performance.now() > by) done(); else setTimeout(look, 30); })(); });
   history.scrollRestoration = 'manual'; addEventListener('pagehide', () => history.replaceState({ y: scrollY }, ''));
   const kind = performance.getEntriesByType('navigation')[0]?.type, [asked, part] = holds(), kept = kind === 'back_forward' || kind === 'reload' ? history.state?.y : undefined; now = Math.max(0, asked);
-  Promise.race([Promise.all([document.fonts.ready, drawn(), heroReady]), new Promise(r => setTimeout(r, 2200))]).then(async () => {
+  Promise.race([Promise.all([document.fonts.ready, drawn(), heroReady, ready(now)]), new Promise(r => setTimeout(r, 2200))]).then(async () => {
     body.append(around, pager.nav, trail); // the trail stays on the page, empty: putting it in and out is slow
     scrollTo({ top: 0, behavior: 'instant' }); build(); body.classList.add('sheeted', 'chaptered'); root.classList.add('chapters'); show(now); told();
     scrollTo({ top: Math.min(kept ?? (part && part !== chapters[now].parts[0] ? down(part) : 0), end()), behavior: 'instant' });
     // Arriving at the top: show the small sheet, then let the lens rise.
     const came = root.classList.contains('came'), fresh = (came || asked < 0) && kept === undefined && !still.matches;
     if (fresh) { rise = 0; draw(); pager.set(false, now, titles); root.classList.remove('wait'); window.calm(came ? 340 : 600).then(() => { if (rise === 0 && !busy) zoom(1); }); } else { draw(); root.classList.remove('wait'); }
+    rest();
   });
 })();

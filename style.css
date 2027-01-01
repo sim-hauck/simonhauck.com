@@ -2765,3 +2765,14 @@ html::-webkit-scrollbar { display: none; }
   .resume:not(#a#b#c#d):not(#e) .journey { --rail: calc(50% - 28px); }
   .resume:not(#a#b#c#d):not(#e) .journey .stay { column-gap: 2.7vw !important; }
 }
+
+/* The frame an iPhone scrolls the page in (hold.js). Its bars keep still, so one height is right throughout. */
+@media screen {
+  html.held { overflow: hidden; height: 100dvh; }
+  html.held > body { position: relative; height: 100dvh; overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none; }
+  html.held > body::-webkit-scrollbar { display: none; }
+  html.held :is(.case, .shell):is(.case, .shell):is(.case, .shell) { --lens: calc(100dvh - var(--over) - var(--under)); }
+  html.held .case .hero.hero { outline-offset: 0; }
+  /* Nothing that lies over the page may catch the finger that scrolls it. */
+  html.held > body:not(.away) > :is(.around, .trail) { pointer-events: none; }
+}

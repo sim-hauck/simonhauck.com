@@ -87,7 +87,7 @@
   // rise: 0 is every screen, small. 1 is the lens in place, at full size. The
   // sheet itself never moves: the page grows out of its own small screen.
   const light = () => window.sway?.(28 * scrollY / Math.max(1, root.scrollHeight - innerHeight) - (1 - rise) * 12);
-  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); main.style.opacity = ''; window.trim?.(); };
+  const settle = () => { page.forEach(e => { e.style.transform = e.style.transformOrigin = ''; }); main.style.opacity = ''; };
   // Only the pieces of glass move (see chapters.js).
   const pieces = [...document.querySelectorAll('.film, .bevel, .tint, .dusk, .wash, .shine')], lower = dy => pieces.forEach(e => { e.style.transform = dy ? `translateY(${dy}px)` : ''; });
   function draw(at) {
@@ -101,7 +101,7 @@
     const s = at.c.s, m = s ** (1 - ease(rise)), r = (m - s) / (1 - s), x = mix(at.x, V.cx, r) - V.cx * m, y = mix(at.y, V.cy, r) + scrollY - at.doc * m;
     // From further down the resume, what's under the glass isn't on the card: it fades as the glass lifts.
     main.style.opacity = at.deep ? clamp(rise * 2.2 - 1.2) : '';
-    page.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; }); window.trim?.();
+    page.forEach(e => { e.style.transformOrigin = `${-e.offsetLeft}px ${-e.offsetTop}px`; e.style.transform = `translate(${x}px,${y}px) scale(${m})`; });
   }
   const middle = () => { const doc = scrollY + V.cy; return { ...match(doc), doc, deep: one && scrollY > V.h * .5 }; };
   // Fly to a card, back to where we were (true), or out to all of them (null).
@@ -138,10 +138,12 @@
   });
   addEventListener('focusin', e => { if (rise < 1 && !flying && page.some(p => p.contains(e.target))) { rise = 1; together(); draw(); } });
   addEventListener('scroll', () => { if (!flying) light(); }, { passive: true });
+  // On a phone only turning it counts: its bars come and go by any amount, untouched.
+  const touch = matchMedia('(pointer: coarse)').matches;
   let w = innerWidth, h = innerHeight, timer;
   // The glass follows the address bar as it slides away; the page stays as it is.
   const fit = () => { if (!V) return; V.vh = innerHeight; V.h = document.querySelector('.bevel').offsetHeight; V.cy = V.y + V.h / 2; if (!flying) draw(middle()); };
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return fit(); clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; lower(0); settle(); build(); draw(); }, 200); });
+  addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return fit(); clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; V = null; flying = false; rise = 1; whole = null; lower(0); settle(); build(); draw(); }, 200); });
 
   // The same row of stops as on the case studies.
   const nav = document.querySelector('.legend'), stops = nav && [...nav.querySelectorAll('a')].map(a => document.querySelector(a.getAttribute('href')));

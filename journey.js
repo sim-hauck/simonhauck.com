@@ -56,7 +56,9 @@
     }
   }
   wrap(); document.fonts.ready.then(measure); addEventListener('load', measure); measure();
+  // On a phone only turning it counts: its bars come and go by any amount, untouched.
+  const touch = matchMedia('(pointer: coarse)').matches;
   let timer, w = innerWidth, h = innerHeight; addEventListener('scroll', move, { passive: true });
-  addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; measure(); }, 120); });
+  addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return; clearTimeout(timer); timer = setTimeout(() => { w = innerWidth; h = innerHeight; measure(); }, 120); });
   addEventListener('beforeprint', unwrap); addEventListener('afterprint', () => { wrap(); measure(); });
 })();

@@ -399,11 +399,13 @@
     covers.forEach((b, k) => { b.onclick = () => unfold(k); b.onpointerenter = () => load(pics.find(p => p.of === k)); });
     main.addEventListener('click', e => { if (flying) return; const i = under(e); if (i === -1) fly(-1); else if (i !== null && !hold(pics[i]) && V.snug) look(e); });
     main.addEventListener('pointermove', e => { main.style.cursor = under(e) === -1 ? 'zoom-out' : 'default'; });
+    // On a phone only turning it counts: its bars come and go by any amount, untouched.
+    const touch = matchMedia('(pointer: coarse)').matches;
     let w = innerWidth, h = innerHeight, timer;
     // When the address bar slides away the glass grows into the room it leaves, once
     // the page has come to rest.
     const grow = () => { clearTimeout(timer); timer = setTimeout(() => { if (!V.snug || innerHeight === V.deep) return; if (flying || ticking) return grow(); measure(); }, 180); };
-    addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { const pic = here(); shown = null; measure(); scrollTo({ top: pic === null ? 0 : stops.find(s => s.pic === pic).el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); }, 120); });
+    addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { const pic = here(); shown = null; measure(); scrollTo({ top: pic === null ? 0 : stops.find(s => s.pic === pic).el.offsetTop, behavior: 'instant' }); draw(shown = scrollY / V.vh); }, 120); });
     for (const p of names.map((_, k) => pics.find(p => p.of === k)).concat(pics)) { while (flying || ticking) await new Promise(r => setTimeout(r, 120)); await load(p); } // the first of each, then the rest
   });
 })();

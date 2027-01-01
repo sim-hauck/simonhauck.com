@@ -339,10 +339,12 @@
     });
     addEventListener('keydown', e => { if (e.key === 'Escape' && up() && !document.querySelector('.menu[open]')) fly(-1); });
     open.onpointermove = e => { open.style.cursor = under(e) >= 0 ? 'zoom-in' : ''; };
+    // On a phone only turning it counts: its bars come and go by any amount, untouched.
+    const touch = matchMedia('(pointer: coarse)').matches;
     let w = innerWidth, h = innerHeight, timer;
     // When the address bar slides away the glass grows into the room it leaves, once
     // the page has come to rest.
     const grow = () => { clearTimeout(timer); timer = setTimeout(() => { if (!V.snug || innerHeight === V.deep) return; if (flying || ticking) return grow(); measure(); }, 180); };
-    addEventListener('resize', () => { if (innerWidth === w && Math.abs(innerHeight - h) < 120) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { shown = null; measure(); }, 120); });
+    addEventListener('resize', () => { if (innerWidth === w && (touch || Math.abs(innerHeight - h) < 120)) return grow(); w = innerWidth; h = innerHeight; clearTimeout(timer); timer = setTimeout(() => { shown = null; measure(); }, 120); });
   });
 })();
